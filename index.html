@@ -196,7 +196,7 @@
 <!-- ============================== MAIN MENU ============================== -->
 <section id="menuScreen" class="screen menuBg">
   <div class="text-center max-w-3xl w-full floatUp mx-auto px-2">
-    <div class="text-[11px] md:text-xs font-black tracking-[.5em] text-amber-300 mb-1">★ 110 SUPERSTARS · 5 ARENAS · 7 STIPULATIONS ★</div>
+    <div class="text-[11px] md:text-xs font-black tracking-[.5em] text-amber-300 mb-1">★ 110 SUPERSTARS · 60 ARENAS · 9 STIPULATIONS ★</div>
     <h1 class="titleGrad font-black leading-[.92]" style="font-size:clamp(44px,8.5vw,104px)">WIDE WORLD<br><span style="font-size:.62em">OF WRESTLING</span></h1>
     <p class="mt-3 text-zinc-200 text-sm md:text-base max-w-xl mx-auto">One-on-one test matches with original wrestlers inspired by the archetypes of the all-time greats.<br class="hidden md:block">
       <span class="text-zinc-400 text-xs md:text-sm">Real superstar names with stylised, procedurally-built likenesses — every grappler is modelled in code.</span></p>
@@ -896,14 +896,96 @@ function signTexture(){
 function std(color, rough=0.8, metal=0.0){ return new THREE.MeshStandardMaterial({color, roughness:rough, metalness:metal, envMapIntensity:0.35}); }
 
 const ARENAS=[
-  {id:'legends', name:'LEGENDS ARENA', short:'LEGENDS', bg:0x05060f, fog:0x05060f, fogNear:26, fogFar:58, floorR:46, floorColor:0x0a0d18, crowdR:12.6, tierStep:1.7, tiers:5, crowdCount:750, truss:10, hemi:0.65, key:2.6, keyColor:0xfff2dd, led:'★ WIDE WORLD OF WRESTLING LIVE ★'},
-  {id:'garden', name:'THE GARDEN DOME', short:'GARDEN DOME', bg:0x140b06, fog:0x1a0f08, fogNear:22, fogFar:55, floorR:44, floorColor:0x17100b, crowdR:10.8, tierStep:1.5, tiers:6, crowdCount:900, truss:9.4, hemi:0.78, key:2.4, keyColor:0xffe6c4, led:'★ THE GARDEN DOME ★', dome:true, board:true},
-  {id:'cowboy', name:'COWBOY DOME', short:'COWBOY DOME', bg:0x070a16, fog:0x0a0d18, fogNear:34, fogFar:95, floorR:78, floorColor:0x0b0e16, crowdR:21, tierStep:2.6, tiers:6, crowdCount:1600, truss:15, hemi:0.55, key:2.8, keyColor:0xfff6e8, led:'★ COWBOY DOME ★', board:true, roof:true},
-  {id:'sunshine', name:'SUNSHINE BOWL', short:'SUNSHINE BOWL', bg:0x9fc3e8, fog:0xd9b48a, fogNear:30, fogFar:100, floorR:62, floorColor:0x24402c, crowdR:11.5, tierStep:1.6, tiers:4, crowdCount:550, truss:12, hemi:1.1, key:3.0, keyColor:0xffd9a0, led:'★ SUNSHINE BOWL ★', sky:true, flood:true},
-  {id:'neon', name:'NEON PALACE', short:'NEON PALACE', bg:0x10041f, fog:0x18052e, fogNear:24, fogFar:62, floorR:48, floorColor:0x12071f, crowdR:13, tierStep:1.8, tiers:5, crowdCount:850, truss:10.5, hemi:0.5, key:2.2, keyColor:0xffd6f5, led:'★ NEON PALACE ★', neon:true},
-  {id:'pirate', name:'TREASURE BAY STADIUM', short:'TREASURE BAY', bg:0x0d1526, fog:0x1c2233, fogNear:32, fogFar:115, floorR:85, floorColor:0x3a2c20, crowdR:24, tierStep:2.8, tiers:7, crowdCount:2000, truss:17, hemi:0.85, key:2.7, keyColor:0xffd9a0, led:'★ TREASURE BAY ★', sky:true, skyNight:true, flood:true, pirate:true},
+  {id:'marvel',name:'MARVEL STADIUM',short:'MARVEL',city:'MELBOURNE',shape:'oval',rx:30,rz:22,tierStep:2.2,tiers:5,crowdCount:1500,roofKind:'oculus',roofColor:0xe8eef4,towers:4,bigScreens:2,track:false,bg:0x111a2e,fog:0x141e33,fogNear:30,fogFar:110,floorR:44,floorColor:0x2e7d32,hemi:0.8,key:2.6,keyColor:0xfff2dd,led:'★ MARVEL STADIUM ★',preview:'linear-gradient(135deg,#334155,#0ea5e9)',desc:'Docklands retractable-roof stadium with the central oculus over the oval.'},
+  {id:'suncorp',name:'SUNCORP STADIUM',short:'SUNCORP',city:'BRISBANE',shape:'rect',crowdR:13,tierStep:1.7,tiers:5,crowdCount:1100,roofKind:'ringRect',roofColor:0xd7dde6,towers:4,bigScreens:2,track:false,bg:0x0d1526,fog:0x131a2a,fogNear:28,fogFar:105,floorR:34,floorColor:0x2e7d32,hemi:0.75,key:2.7,keyColor:0xfff2dd,led:'★ SUNCORP STADIUM ★',preview:'linear-gradient(135deg,#7f1d1d,#f59e0b)',desc:'Steep rectangular rugby league fortress in Brisbane.'},
+  {id:'allianz',name:'ALLIANZ STADIUM',short:'ALLIANZ',city:'SYDNEY',shape:'rect',crowdR:12.5,tierStep:1.6,tiers:4,crowdCount:950,roofKind:'ringRect',roofColor:0xc7d3de,towers:4,bigScreens:2,track:false,bg:0x0a1420,fog:0x111a26,fogNear:28,fogFar:100,floorR:33,floorColor:0x2e7d32,hemi:0.8,key:2.6,keyColor:0xfff2dd,led:'★ ALLIANZ STADIUM ★',preview:'linear-gradient(135deg,#0f172a,#38bdf8)',desc:'New intimate Sydney football stadium — steep, roofed, loud.'},
+  {id:'gmhba',name:'GMHBA STADIUM',short:'GMHBA',city:'GEELONG',shape:'oval',rx:28,rz:21,tierStep:2.2,tiers:5,crowdCount:1200,roofKind:'sideRoofs',roofColor:0xd7dde6,towers:6,bigScreens:2,track:false,bg:0x0d1526,fog:0x131a2a,fogNear:30,fogFar:110,floorR:42,floorColor:0x2e7d32,hemi:0.8,key:2.6,keyColor:0xfff2dd,led:'★ GMHBA STADIUM ★',preview:'linear-gradient(135deg,#1e3a5f,#60a5fa)',desc:'Geelong AFL oval with big southern stand and light towers.'},
+  {id:'mcdonald',name:'McDONALD JONES STADIUM',short:'McDONALD JONES',city:'NEWCASTLE',shape:'rect',crowdR:13.5,tierStep:1.8,tiers:4,crowdCount:800,roofKind:'sideRoofs',roofColor:0xd7dde6,towers:4,bigScreens:1,track:false,bg:0x0d1526,fog:0x131a2a,fogNear:28,fogFar:105,floorR:35,floorColor:0x2e7d32,hemi:0.8,key:2.6,keyColor:0xfff2dd,led:'★ McDONALD JONES STADIUM ★',preview:'linear-gradient(135deg,#7c2d12,#fb923c)',desc:'Newcastle rectangular stadium with covered west grandstand.'},
+  {id:'aami',name:'AAMI PARK',short:'AAMI PARK',city:'MELBOURNE',shape:'rect',crowdR:12,tierStep:1.7,tiers:4,crowdCount:900,roofKind:'petal',roofColor:0xc7d3de,towers:0,bigScreens:2,track:false,bg:0x0a121e,fog:0x101826,fogNear:26,fogFar:95,floorR:33,floorColor:0x2e7d32,hemi:0.7,key:2.5,keyColor:0xfff2dd,led:'★ AAMI PARK ★',preview:'linear-gradient(135deg,#c7d3de,#64748b)',desc:'Melbourne rectangular stadium under its iconic bubble petal dome roof.'},
+  {id:'hbf',name:'HBF PARK',short:'HBF PARK',city:'PERTH',shape:'rect',crowdR:13,tierStep:1.7,tiers:4,crowdCount:800,roofKind:'sideRoofs',roofColor:0xd7dde6,towers:4,bigScreens:1,track:false,bg:0x0d1526,fog:0x131a2a,fogNear:28,fogFar:105,floorR:34,floorColor:0x2e7d32,hemi:0.8,key:2.6,keyColor:0xfff2dd,led:'★ HBF PARK ★',preview:'linear-gradient(135deg,#065f46,#34d399)',desc:'Perth rectangular stadium in Mount Claremont.'},
+  {id:'commbank',name:'COMMBANK STADIUM',short:'COMMBANK',city:'PARRAMATTA',shape:'rect',crowdR:12.5,tierStep:1.6,tiers:5,crowdCount:1000,roofKind:'ringRect',roofColor:0xd7dde6,towers:4,bigScreens:2,track:false,bg:0x0d1526,fog:0x131a2a,fogNear:28,fogFar:105,floorR:33,floorColor:0x2e7d32,hemi:0.8,key:2.6,keyColor:0xfff2dd,led:'★ COMMBANK STADIUM ★',preview:'linear-gradient(135deg,#111827,#facc15)',desc:'Parramatta steep rectangular bowl with a roof ring.'},
+  {id:'cbus',name:'CBUS SUPER STADIUM',short:'CBUS',city:'GOLD COAST',shape:'oval',rx:27,rz:20,tierStep:2.2,tiers:4,crowdCount:900,roofKind:'sideRoofs',roofColor:0xd7dde6,towers:6,bigScreens:2,track:false,bg:0x0d1526,fog:0x131a2a,fogNear:30,fogFar:110,floorR:40,floorColor:0x2e7d32,hemi:0.8,key:2.6,keyColor:0xfff2dd,led:'★ CBUS SUPER STADIUM ★',preview:'linear-gradient(135deg,#7f1d1d,#f97316)',desc:'Gold Coast AFL oval under its grandstand roofs.'},
+  {id:'polytec',name:'POLYTEC STADIUM',short:'POLYTEC',city:'GOSFORD',shape:'rect',crowdR:12,tierStep:1.8,tiers:3,crowdCount:450,roofKind:'sideRoofs',roofColor:0xd7dde6,towers:4,bigScreens:1,track:false,bg:0x0d1526,fog:0x131a2a,fogNear:26,fogFar:95,floorR:32,floorColor:0x2e7d32,hemi:0.8,key:2.6,keyColor:0xfff2dd,led:'★ POLYTEC STADIUM ★',preview:'linear-gradient(135deg,#155e75,#22d3ee)',desc:'Compact Gosford stadium on the Central Coast.'},
+  {id:'campbelltown',name:'CAMPBELLTOWN STADIUM',short:'CAMPBELLTOWN',city:'SYDNEY',shape:'rect',crowdR:12.5,tierStep:1.8,tiers:3,crowdCount:500,roofKind:'sideRoofs',roofColor:0xd7dde6,towers:4,bigScreens:1,track:false,bg:0x0d1526,fog:0x131a2a,fogNear:26,fogFar:95,floorR:33,floorColor:0x2e7d32,hemi:0.8,key:2.6,keyColor:0xfff2dd,led:'★ CAMPBELLTOWN STADIUM ★',preview:'linear-gradient(135deg,#365314,#a3e635)',desc:'Small south-west Sydney stadium with a main grandstand.'},
+  {id:'coopers',name:'COOPERS STADIUM',short:'COOPERS',city:'ADELAIDE',shape:'rect',crowdR:12.5,tierStep:1.7,tiers:4,crowdCount:850,roofKind:'sideRoofs',roofColor:0xd7dde6,towers:4,bigScreens:1,track:false,bg:0x0d1526,fog:0x131a2a,fogNear:28,fogFar:105,floorR:33,floorColor:0x2e7d32,hemi:0.8,key:2.6,keyColor:0xfff2dd,led:'★ COOPERS STADIUM ★',preview:'linear-gradient(135deg,#991b1b,#fca5a5)',desc:'Adelaide Hindmarsh soccer stadium with iconic corner floodlights.'},
+  {id:'mcg',name:'MELBOURNE CRICKET GROUND',short:'MCG',city:'MELBOURNE',shape:'round',rx:38,rz:38,tierStep:2.6,tiers:7,crowdCount:2400,roofKind:'ringOval',roofColor:0xd7dde6,towers:6,bigScreens:2,track:false,bg:0x0b1220,fog:0x111a2a,fogNear:36,fogFar:130,floorR:58,floorColor:0x2e7d32,hemi:0.75,key:2.8,keyColor:0xfff2dd,led:'★ MELBOURNE CRICKET GROUND ★',preview:'linear-gradient(135deg,#14532d,#fbbf24)',desc:'The people’s ground — immense wraparound cricket stadium for 100,000.'},
+  {id:'accor',name:'ACCOR STADIUM',short:'ACCOR',city:'SYDNEY',shape:'oval',rx:34,rz:26,tierStep:2.4,tiers:6,crowdCount:1800,roofKind:'ringOval',roofColor:0xd7dde6,towers:4,bigScreens:2,track:true,bg:0x0d1526,fog:0x131a2a,fogNear:34,fogFar:120,floorR:52,floorColor:0x2e7d32,hemi:0.8,key:2.7,keyColor:0xfff2dd,led:'★ ACCOR STADIUM ★',preview:'linear-gradient(135deg,#312e81,#818cf8)',desc:'Sydney Olympic stadium — huge oval bowl with athletics track and roof ring.'},
+  {id:'optus',name:'OPTUS STADIUM',short:'OPTUS',city:'PERTH',shape:'oval',rx:29,rz:23,tierStep:2.2,tiers:5,crowdCount:1300,roofKind:'ringOval',roofColor:0xb08d57,towers:4,bigScreens:2,track:false,bg:0x0d1526,fog:0x131a2a,fogNear:30,fogFar:110,floorR:44,floorColor:0x2e7d32,facade:0x3a2c20,hemi:0.8,key:2.6,keyColor:0xfff2dd,led:'★ OPTUS STADIUM ★',preview:'linear-gradient(135deg,#92400e,#f59e0b)',desc:'Perth Burswood stadium — bronze ring roof over the oval.'},
+  {id:'qsac',name:'QUEENSLAND SPORT & ATHLETICS CENTRE',short:'QSAC',city:'BRISBANE',shape:'oval',rx:30,rz:24,tierStep:2.4,tiers:3,crowdCount:600,roofKind:'none',towers:6,bigScreens:1,track:true,bg:0x87b5d9,fog:0xcfe3f2,fogNear:35,fogFar:125,floorR:46,floorColor:0x3d8b40,hemi:1.15,key:2.8,keyColor:0xfff2dd,led:'★ QSAC ★',preview:'linear-gradient(180deg,#7db3e8,#f6ad55)',desc:'Brisbane athletics stadium with a full running track.'},
+  {id:'subiaco',name:'SUBIACO OVAL',short:'SUBIACO',city:'PERTH',shape:'oval',rx:28,rz:21,tierStep:2.3,tiers:4,crowdCount:1000,roofKind:'sideRoofs',roofColor:0xd7dde6,towers:4,bigScreens:1,track:false,bg:0x0d1526,fog:0x131a2a,fogNear:28,fogFar:105,floorR:42,floorColor:0x2e7d32,hemi:0.8,key:2.6,keyColor:0xfff2dd,led:'★ SUBIACO OVAL ★',preview:'linear-gradient(135deg,#1e40af,#93c5fd)',desc:'Perth’s old AFL oval — three-tier west stand, as it stood.'},
+  {id:'gabba',name:'THE GABBA',short:'GABBA',city:'BRISBANE',shape:'oval',rx:29,rz:23,tierStep:2.2,tiers:5,crowdCount:1200,roofKind:'ringOval',roofColor:0xf1f5f9,towers:6,bigScreens:2,track:false,bg:0x0d1526,fog:0x131a2a,fogNear:30,fogFar:110,floorR:44,floorColor:0x2e7d32,hemi:0.8,key:2.6,keyColor:0xfff2dd,led:'★ THE GABBA ★',preview:'linear-gradient(135deg,#7f1d1d,#f8fafc)',desc:'Brisbane cricket/AFL oval with white-roofed grandstands.'},
 ];
-let currentArenaId='legends', arenaGroup=null;
+/* ---- 42 WrestleMania-year stadiums (each labelled Wrestlemania N Stadium) ---- */
+const _wmGrads=['linear-gradient(135deg,#7f1d1d,#f59e0b)','linear-gradient(135deg,#1e3a8a,#38bdf8)','linear-gradient(135deg,#14532d,#a3e635)','linear-gradient(135deg,#581c87,#e879f9)','linear-gradient(135deg,#7c2d12,#fb923c)','linear-gradient(135deg,#0f172a,#94a3b8)'];
+const WM_DEFS=[
+  ['The original MSG card — where it all began.','NEW YORK','arena'],
+  ['MSG finale of the multi-venue tour.','NEW YORK','arena'],
+  ['93,000 packed into the Pontiac Silverdome.','PONTIAC','stadiumInd'],
+  ['Boardwalk casino show at Trump Plaza.','ATLANTIC CITY','arena'],
+  ['Atlantic City again — bigger stakes.','ATLANTIC CITY','arena'],
+  ['SkyDome Toronto under its retractable roof.','TORONTO','stadiumInd'],
+  ['LA Memorial Sports Arena classic.','LOS ANGELES','arena'],
+  ['Hoosier Dome, Indianapolis.','INDIANAPOLIS','stadiumInd'],
+  ['Outdoors in the Caesars Palace parking lot.','LAS VEGAS','arena',{tiers:2,crowdCount:250,roofKind:'none',bg:0x87b5d9,fog:0xcfe3f2,hemi:1.15}],
+  ['The Garden anniversary return.','NEW YORK','arena'],
+  ['Hartford Civic Center.','HARTFORD','arena'],
+  ['Arrowhead Pond, Anaheim.','ANAHEIM','arena'],
+  ['Rosemont Horizon, Chicago.','ROSEMONT','arena'],
+  ['FleetCenter Boston — the Attitude era roars.','BOSTON','arena'],
+  ['Astrodome Houston — stadium spectacle era begins.','HOUSTON','stadiumInd'],
+  ['Arrowhead Pond turns it up.','ANAHEIM','arena'],
+  ['X-Seven rocks the Astrodome.','HOUSTON','stadiumInd'],
+  ['Icon vs Icon under the Toronto dome.','TORONTO','stadiumInd'],
+  ['Rain-soaked open-air baseball stadium in Seattle.','SEATTLE','stadiumOut','none'],
+  ['20 years back at the Garden.','NEW YORK','arena'],
+  ['Staples Center, downtown LA.','LOS ANGELES','arena'],
+  ['Allstate Arena, Chicago.','ROSEMONT','arena'],
+  ['Ford Field Detroit — indoor football stadium spectacle.','DETROIT','stadiumInd'],
+  ['Florida night under the lights in Orlando.','ORLANDO','stadiumOut','none'],
+  ['25th anniversary in Reliant Stadium, Houston.','HOUSTON','stadiumInd'],
+  ['Retractable roof closed in Glendale.','GLENDALE','stadiumInd'],
+  ['Georgia Dome, Atlanta.','ATLANTA','stadiumInd'],
+  ['Miami open-air stadium — largest crowd of its era.','MIAMI','stadiumOut','none'],
+  ['MetLife in the New Jersey cold.','NEW JERSEY','stadiumOut','none'],
+  ['30th anniversary in the New Orleans Superdome.','NEW ORLEANS','stadiumInd'],
+  ['Levi’s Stadium, Santa Clara.','SANTA CLARA','stadiumOut','none'],
+  ['101,000 inside AT&T Stadium, Dallas.','DALLAS','stadiumInd'],
+  ['Orlando under the stars again.','ORLANDO','stadiumOut','none'],
+  ['Superdome, New Orleans — again.','NEW ORLEANS','stadiumInd'],
+  ['MetLife Stadium, New Jersey.','NEW JERSEY','stadiumOut','none'],
+  ['The empty Performance Center — wrestling in silence.','ORLANDO','arena',{crowdCount:0,tiers:2}],
+  ['Raymond James Stadium, Tampa — pirate ship stage.','TAMPA','stadiumOut','ringOval',{pirate:true}],
+  ['AT&T Stadium, Dallas — two nights deep in Texas.','DALLAS','stadiumInd'],
+  ['SoFi Stadium, Los Angeles — Hollywood spectacular.','LOS ANGELES','stadiumOut','none'],
+  ['Lincoln Financial Field, Philadelphia.','PHILADELPHIA','stadiumOut','none'],
+  ['Allegiant Stadium, Las Vegas — two-night Vegas spectacular.','LAS VEGAS','stadiumInd'],
+  ['The Superdome returns for 42.','NEW ORLEANS','stadiumInd'],
+];
+WM_DEFS.forEach((t,i)=>{
+  const n=i+1;
+  const [desc,city,type,roofOrExtra,extra]=t;
+  const base = type==='arena'
+    ? {shape:'rect',crowdR:12,tierStep:1.7,tiers:3,crowdCount:700,roofKind:'flatCeiling',towers:0,bigScreens:2,floorR:32}
+    : type==='stadiumInd'
+      ? {shape:'oval',rx:30,rz:24,tierStep:2.3,tiers:5,crowdCount:1500,roofKind:'domeIndoor',towers:0,bigScreens:2,floorR:45}
+      : {shape:'oval',rx:31,rz:24,tierStep:2.3,tiers:5,crowdCount:1500,roofKind:'ringOval',towers:6,bigScreens:2,floorR:46};
+  const crowdVar=1+((i*37)%40)/100;
+  const partial=(extra&&typeof extra==='object')?extra:{};
+  const roofStr=(typeof roofOrExtra==='string')?roofOrExtra:null;
+  ARENAS.push({
+    id:`wm${n}`, name:`WRESTLEMANIA ${n} STADIUM`, short:`WM ${n}`, city,
+    shape:base.shape, rx:base.rx||0, rz:base.rz||0, crowdR:base.crowdR||0,
+    tierStep:base.tierStep, tiers:base.tiers,
+    crowdCount:Math.round(base.crowdCount*crowdVar),
+    roofKind:roofStr||base.roofKind, roofColor:0xd7dde6,
+    towers:base.towers, bigScreens:base.bigScreens, track:false,
+    bg:0x0d1526, fog:0x131a2a, fogNear:30, fogFar:110,
+    floorR:base.floorR, floorColor:0x2e7d32, hemi:0.8, key:2.6, keyColor:0xfff2dd,
+    led:`★ WRESTLEMANIA ${n} ★`, preview:_wmGrads[n%6], desc,
+    ...partial,
+  });
+});
+let currentArenaId='marvel', arenaGroup=null;
 function arenaDef(){ return ARENAS.find(a=>a.id===currentArenaId)||ARENAS[0]; }
 function floorHeightAt(x,z){
   if(Math.abs(x)<=6.6&&Math.abs(z)<=6.6) return RING_Y;
@@ -926,13 +1008,183 @@ function setArena(id){
   scene.fog=new THREE.Fog(def.fog,def.fogNear,def.fogFar);
   buildArenaEnvironment(def);
 }
+function fieldTexture(def){
+  return makeCanvas(1024,1024,(g,w,h)=>{
+    for(let i=0;i<12;i++){ g.fillStyle=i%2?'#2e7d32':'#35923c'; g.fillRect(i*(w/12),0,w/12,h); }
+    if(def.track){
+      g.strokeStyle='#9a4a2f'; g.lineWidth=64;
+      g.beginPath(); g.ellipse(w/2,h/2,w*0.40,h*0.40,0,0,Math.PI*2); g.stroke();
+      g.strokeStyle='rgba(255,255,255,0.75)'; g.lineWidth=4;
+      [0.355,0.445].forEach(r=>{ g.beginPath(); g.ellipse(w/2,h/2,w*r,h*r,0,0,Math.PI*2); g.stroke(); });
+    }
+    g.strokeStyle='rgba(255,255,255,0.9)'; g.lineWidth=5;
+    if(def.shape==='rect'){
+      g.strokeRect(50,50,w-100,h-100);
+      g.beginPath(); g.moveTo(w/2,50); g.lineTo(w/2,h-50); g.stroke();
+      g.beginPath(); g.arc(w/2,h/2,90,0,Math.PI*2); g.stroke();
+      g.strokeRect(50,h/2-170,170,340); g.strokeRect(w-220,h/2-170,170,340);
+    } else {
+      g.beginPath(); g.ellipse(w/2,h/2,w*0.46,h*0.46,0,0,Math.PI*2); g.stroke();
+      g.beginPath(); g.ellipse(w/2,h/2,w*0.30,h*0.30,0,0,Math.PI*2); g.stroke();
+      g.beginPath(); g.arc(w/2,h/2,80,0,Math.PI*2); g.stroke();
+      g.beginPath(); g.moveTo(w/2-320,h/2); g.lineTo(w/2+320,h/2); g.stroke();
+    }
+  });
+}
+function buildLightTowers(def){
+  const n=def.towers||0;
+  if(!n) return;
+  const poleMat=std(0x4b5563,0.5,0.6);
+  const pos=[];
+  if(def.shape==='rect'){
+    const R=(def.crowdR||13)+5;
+    [[-R,-R],[R,-R],[R,R],[-R,R]].forEach(p=>pos.push(p));
+  } else {
+    for(let i=0;i<n;i++){
+      const a=(i+0.5)/n*Math.PI*2+(def.shape==='round'?0.3:0.2);
+      pos.push([Math.cos(a)*(def.rx+7),Math.sin(a)*(def.rz+7)]);
+    }
+  }
+  pos.slice(0,n).forEach(([x,z],idx)=>{
+    const pole=new THREE.Mesh(new THREE.CylinderGeometry(0.2,0.34,17,12), poleMat);
+    pole.position.set(x,8.5,z); pole.castShadow=true; arenaGroup.add(pole);
+    const head=new THREE.Group();
+    const box=new THREE.Mesh(new THREE.BoxGeometry(2.8,1.3,0.35), std(0x1f2937,0.5,0.6)); head.add(box);
+    const lens=new THREE.Mesh(new THREE.PlaneGeometry(2.55,1.05), new THREE.MeshBasicMaterial({color:0xfff6d8}));
+    lens.position.z=0.19; head.add(lens);
+    head.position.set(x,17.2,z); head.lookAt(0,1.5,0); arenaGroup.add(head);
+    if(idx<4){
+      const from=new THREE.Vector3(x,17,z), to=new THREE.Vector3(x*0.25,RING_Y,z*0.25);
+      const len=from.distanceTo(to);
+      const cone=new THREE.Mesh(new THREE.CylinderGeometry(0.3,3.6,len,16,1,true),
+        new THREE.MeshBasicMaterial({color:0xfff3cf,transparent:true,opacity:0.035,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide}));
+      cone.position.copy(from).lerp(to,0.5);
+      cone.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0), from.clone().sub(to).normalize());
+      arenaGroup.add(cone);
+    }
+  });
+}
+function buildStadiumRoof(def){
+  if(!def.roofKind||def.roofKind==='none') return;
+  const col=def.roofColor||0xd7dde6;
+  const topY=def.tiers*0.95+4.4;
+  const panel=(w,d,x,z)=>{
+    const m=new THREE.Mesh(new THREE.BoxGeometry(w,0.16,d), new THREE.MeshStandardMaterial({color:col,roughness:0.55,metalness:0.25,envMapIntensity:0.4,side:THREE.DoubleSide}));
+    m.position.set(x,topY,z); m.lookAt(0,topY-2.4,0); arenaGroup.add(m);
+  };
+  if(def.roofKind==='ringRect'){
+    const W=(def.crowdR||13)*2+7;
+    panel(W,3.6,0,def.crowdR+2.6);
+    panel(W,3.6,0,-(def.crowdR+2.6));
+    [def.crowdR+2.6,-(def.crowdR+2.6)].forEach(x=>{
+      const m=new THREE.Mesh(new THREE.BoxGeometry(3.6,0.16,def.crowdR*2), new THREE.MeshStandardMaterial({color:col,roughness:0.55,metalness:0.25,envMapIntensity:0.4,side:THREE.DoubleSide}));
+      m.position.set(x,topY,0); m.lookAt(0,topY-2.4,0); arenaGroup.add(m);
+    });
+  } else if(def.roofKind==='sideRoofs'){
+    if(def.shape==='rect'){
+      const W=def.crowdR*2+6;
+      panel(W,4.2,0,def.crowdR+2.4);
+      panel(W,4.2,0,-(def.crowdR+2.4));
+    } else {
+      panel(def.rx*1.5,4.2,0,def.rz+2.2);
+      panel(def.rx*1.5,4.2,0,-(def.rz+2.2));
+    }
+  } else if(def.roofKind==='ringOval'){
+    const canopy=new THREE.Mesh(new THREE.RingGeometry(0.88,1.04,52), new THREE.MeshStandardMaterial({color:col,roughness:0.6,metalness:0.2,transparent:true,opacity:0.88,side:THREE.DoubleSide,envMapIntensity:0.35}));
+    canopy.rotation.x=-Math.PI/2; canopy.position.y=topY+0.8;
+    canopy.scale.set(def.rx+3.5,def.rz+3.5,1);
+    arenaGroup.add(canopy);
+    const rim=new THREE.Mesh(new THREE.TorusGeometry(1,0.05,8,56), std(0x9aa7b8,0.4,0.7));
+    rim.rotation.x=Math.PI/2; rim.position.y=topY+0.8; rim.scale.set(def.rx+3.5,def.rz+3.5,1); arenaGroup.add(rim);
+  } else if(def.roofKind==='oculus'){
+    const opMat=new THREE.MeshStandardMaterial({color:0xe8eef4,roughness:0.4,metalness:0.15,transparent:true,opacity:0.55,side:THREE.DoubleSide,envMapIntensity:0.5});
+    const Y=topY+2.4;
+    [[42,7,0,11.5],[42,7,0,-11.5]].forEach(([w,d,x,z])=>{
+      const m=new THREE.Mesh(new THREE.BoxGeometry(w,0.16,d),opMat); m.position.set(x,Y,z); arenaGroup.add(m);
+    });
+    [[-18,0],[18,0]].forEach(([x,z])=>{
+      const m=new THREE.Mesh(new THREE.BoxGeometry(6,0.16,16),opMat); m.position.set(x,Y,z); arenaGroup.add(m);
+    });
+    const oc=new THREE.Mesh(new THREE.TorusGeometry(7,0.35,10,40), std(0x9aa7b8,0.4,0.7));
+    oc.rotation.x=Math.PI/2; oc.scale.set(1.35,0.95,1); oc.position.y=Y; arenaGroup.add(oc);
+  } else if(def.roofKind==='petal'){
+    const petalTex=makeCanvas(1024,512,(g,w,h)=>{
+      g.fillStyle='#c7d3de'; g.fillRect(0,0,w,h);
+      g.strokeStyle='rgba(70,90,115,0.55)'; g.lineWidth=3;
+      for(let i=0;i<=16;i++){ g.beginPath(); g.moveTo(i*(w/16),0); g.lineTo(i*(w/16),h); g.stroke(); }
+      for(let i=0;i<=6;i++){ g.beginPath(); g.moveTo(0,i*(h/6)); g.lineTo(w,i*(h/6)); g.stroke(); }
+      g.fillStyle='rgba(255,255,255,0.13)';
+      for(let i=0;i<16;i+=2) g.fillRect(i*(w/16),0,w/16,h);
+    });
+    petalTex.wrapS=petalTex.wrapT=THREE.RepeatWrapping;
+    const dome=new THREE.Mesh(new THREE.SphereGeometry(1,40,20,0,Math.PI*2,0,1.25), new THREE.MeshStandardMaterial({map:petalTex,roughness:0.5,metalness:0.15,side:THREE.DoubleSide,envMapIntensity:0.45}));
+    dome.scale.set(def.crowdR+5,def.crowdR*0.5,def.crowdR+3);
+    dome.position.y=1.2;
+    arenaGroup.add(dome);
+  } else if(def.roofKind==='flatCeiling'){
+    const ceilY=def.tiers*0.95+5.2;
+    const ceil=new THREE.Mesh(new THREE.BoxGeometry(def.crowdR*2+9,0.25,def.crowdR*2+9), std(0x11131c,0.85));
+    ceil.position.y=ceilY; arenaGroup.add(ceil);
+    const bTex=makeCanvas(512,256,(g,w,h)=>{ g.fillStyle='#050816'; g.fillRect(0,0,w,h); g.textAlign='center'; g.shadowColor='#38bdf8'; g.shadowBlur=14; g.fillStyle='#7dd3fc'; g.font='900 54px Arial'; g.fillText(def.name,w/2,120); g.fillStyle='#fbbf24'; g.font='900 34px Arial'; g.fillText('★ LIVE ★',w/2,190); });
+    const bMat=new THREE.MeshBasicMaterial({map:bTex});
+    const bDark=std(0x111827,0.7);
+    const board=new THREE.Mesh(new THREE.BoxGeometry(7.5,2.3,7.5),[bMat,bMat,bDark,bDark,bMat,bMat]);
+    board.position.y=ceilY-1.6; arenaGroup.add(board);
+    [[-3,-3],[3,-3],[-3,3],[3,3]].forEach(([x,z])=>{
+      const cab=new THREE.Mesh(new THREE.CylinderGeometry(0.05,0.05,1.6,8), std(0x374151,0.5,0.6));
+      cab.position.set(x,ceilY-0.8,z); arenaGroup.add(cab);
+    });
+  } else if(def.roofKind==='domeIndoor'){
+    const dome=new THREE.Mesh(new THREE.SphereGeometry(1,40,20,0,Math.PI*2,0,1.2), new THREE.MeshStandardMaterial({color:col,roughness:0.65,metalness:0.15,side:THREE.DoubleSide,envMapIntensity:0.35}));
+    dome.scale.set(def.rx+5,def.rx*0.42,def.rz+5);
+    dome.position.y=1.0;
+    arenaGroup.add(dome);
+    const bTex=makeCanvas(512,256,(g,w,h)=>{ g.fillStyle='#050816'; g.fillRect(0,0,w,h); g.textAlign='center'; g.shadowColor='#38bdf8'; g.shadowBlur=14; g.fillStyle='#7dd3fc'; g.font='900 50px Arial'; g.fillText(def.name,w/2,120); g.fillStyle='#fbbf24'; g.font='900 34px Arial'; g.fillText('★ LIVE ★',w/2,190); });
+    const bMat=new THREE.MeshBasicMaterial({map:bTex});
+    const bDark=std(0x111827,0.7);
+    const board=new THREE.Mesh(new THREE.BoxGeometry(8.5,2.4,8.5),[bMat,bMat,bDark,bDark,bMat,bMat]);
+    board.position.y=13.2; arenaGroup.add(board);
+  }
+}
+function buildBigScreens(def){
+  const n=def.bigScreens||0;
+  if(!n) return;
+  const tex=makeCanvas(1024,384,(g,w,h)=>{
+    g.fillStyle='#050816'; g.fillRect(0,0,w,h);
+    g.textAlign='center'; g.shadowColor='#38bdf8'; g.shadowBlur=18; g.fillStyle='#7dd3fc';
+    g.font='900 68px Arial'; g.fillText(def.name,w/2,150);
+    g.shadowColor='#f59e0b'; g.fillStyle='#fbbf24'; g.font='900 52px Arial';
+    g.fillText('★ LIVE ★',w/2,260);
+  });
+  const angs = def.shape==='round' ? [0.6,0.6+Math.PI] : [0,Math.PI];
+  for(let i=0;i<Math.min(n,2);i++){
+    const a=angs[i]||0;
+    let x,z;
+    if(def.shape==='rect'){ x=Math.cos(a)*(def.crowdR+5.5); z=0; }
+    else { x=Math.cos(a)*(def.rx+5.5); z=Math.sin(a)*(def.rz+5.5); }
+    const grp=new THREE.Group();
+    const frame=new THREE.Mesh(new THREE.BoxGeometry(7.4,3.4,0.4), std(0x111827,0.6,0.4)); grp.add(frame);
+    const scr=new THREE.Mesh(new THREE.PlaneGeometry(6.8,2.8), new THREE.MeshBasicMaterial({map:tex}));
+    scr.position.z=0.22; grp.add(scr);
+    grp.position.set(x,6.4,z); grp.lookAt(0,3.4,0); arenaGroup.add(grp);
+    const post=new THREE.Mesh(new THREE.CylinderGeometry(0.16,0.22,6.2,10), std(0x4b5563,0.5,0.6));
+    post.position.set(x,3.1,z); arenaGroup.add(post);
+  }
+}
 function buildArenaEnvironment(def){
   arenaGroup=new THREE.Group(); scene.add(arenaGroup);
   const _add=scene.add.bind(scene);
   scene.add=(obj)=>{ arenaGroup.add(obj); return scene; };
   try{
-  // Floor
-  const floor = new THREE.Mesh(new THREE.CircleGeometry(def.floorR,48), std(def.floorColor,0.95));
+  // Floor (grass field with painted markings; athletics track where applicable)
+  let floor;
+  const fieldMat=new THREE.MeshStandardMaterial({map:fieldTexture(def),roughness:0.95,envMapIntensity:0.25});
+  if(def.shape==='rect'){
+    floor=new THREE.Mesh(new THREE.PlaneGeometry(def.floorR*1.7,def.floorR*1.4), fieldMat);
+  } else {
+    floor=new THREE.Mesh(new THREE.CircleGeometry(def.floorR,56), fieldMat);
+    floor.scale.set(def.rxScale||1.35,1,1);
+  }
   floor.rotation.x=-Math.PI/2; floor.receiveShadow=true; scene.add(floor);
 
   // Ring platform + apron + mat
@@ -1009,35 +1261,34 @@ function buildArenaEnvironment(def){
   const archMat=std(0x1e293b,0.6,0.3);
   [-5.6,5.6].forEach(x=>{ const p=new THREE.Mesh(new THREE.BoxGeometry(0.8,6.2,0.8), archMat); p.position.set(x,3.1,-14.8); p.castShadow=true; scene.add(p); });
 
-  // Lighting truss + towers + cones
-  const trussMat=std(0x374151,0.5,0.6);
-  const TT=def.truss;
-  [[-TT,-TT],[TT,-TT],[TT,TT],[-TT,TT]].forEach(([x,z])=>{
-    const tower=new THREE.Mesh(new THREE.BoxGeometry(0.55,10.5,0.55), trussMat);
-    tower.position.set(x,5.25,z); scene.add(tower);
-    const head=new THREE.Mesh(new THREE.BoxGeometry(0.9,0.55,0.9), std(0x111827,0.4,0.6));
-    head.position.set(x*0.82,9.6,z*0.82); head.lookAt(0,RING_Y,0); scene.add(head);
-    const coneLen=Math.hypot(x*0.82,8.5,z*0.82)*0.95;
-    const cone=new THREE.Mesh(new THREE.CylinderGeometry(0.28,3.4,coneLen,20,1,true),
-      new THREE.MeshBasicMaterial({color:(x*z>0)?0xbfd9ff:0xffe3b3, transparent:true, opacity:0.055, blending:THREE.AdditiveBlending, depthWrite:false, side:THREE.DoubleSide}));
-    const from=new THREE.Vector3(x*0.82,9.5,z*0.82), to=new THREE.Vector3(x*0.22,RING_Y,z*0.22);
-    cone.position.copy(from).lerp(to,0.5);
-    cone.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0), from.clone().sub(to).normalize());
-    scene.add(cone);
-  });
-  [[0,-TT*0.94],[0,TT*0.94]].forEach(([x,z])=>{ const b=new THREE.Mesh(new THREE.BoxGeometry(TT*2,0.45,0.45), trussMat); b.position.set(x,10.2,z); scene.add(b); });
-  [[-TT*0.94,0],[TT*0.94,0]].forEach(([x,z])=>{ const b=new THREE.Mesh(new THREE.BoxGeometry(0.45,0.45,TT*2), trussMat); b.position.set(x,10.2,z); scene.add(b); });
+  // Floodlight towers
+  buildLightTowers(def);
 
-  // Crowd tiers + instanced people (south, east, west)
-  const tierMat=std(0x141828,0.95);
-  for(let t=0;t<def.tiers;t++){
-    const r=def.crowdR+t*def.tierStep, y=0.55+t*0.85;
-    [[0,r,r*2.1,0],[0,-r,r*2.1,0]].forEach(([x,z,len])=>{
-      const b=new THREE.Mesh(new THREE.BoxGeometry(len,0.8,1.5), tierMat); b.position.set(x,y,z); b.receiveShadow=true; scene.add(b);
-    });
-    [[-r,0],[r,0]].forEach(([x,z])=>{
-      const b=new THREE.Mesh(new THREE.BoxGeometry(1.5,0.8,r*2.1), tierMat); b.position.set(x,y,z); b.receiveShadow=true; scene.add(b);
-    });
+  // Crowd tiers + instanced people (rectangular bowls or oval/round segmented bowls)
+  const tierMat=std(def.facade||0x141828,0.95);
+  if(def.shape==='rect'){
+    for(let t=0;t<def.tiers;t++){
+      const r=def.crowdR+t*def.tierStep, y=0.55+t*0.85;
+      [[0,r,r*2.1,0],[0,-r,r*2.1,0]].forEach(([x,z,len])=>{
+        const b=new THREE.Mesh(new THREE.BoxGeometry(len,0.8,1.5), tierMat); b.position.set(x,y,z); b.receiveShadow=true; scene.add(b);
+      });
+      [[-r,0],[r,0]].forEach(([x,z])=>{
+        const b=new THREE.Mesh(new THREE.BoxGeometry(1.5,0.8,r*2.1), tierMat); b.position.set(x,y,z); b.receiveShadow=true; scene.add(b);
+      });
+    }
+  } else {
+    const SEG=28;
+    for(let t=0;t<def.tiers;t++){
+      const erx=def.rx+t*def.tierStep, erz=def.rz+t*def.tierStep*0.85, y=0.55+t*0.95;
+      const arcLen=(2*Math.PI*Math.sqrt((erx*erx+erz*erz)/2))/SEG*1.12;
+      for(let s=0;s<SEG;s++){
+        const a=s/SEG*Math.PI*2;
+        const b=new THREE.Mesh(new THREE.BoxGeometry(arcLen,0.9,1.7), tierMat);
+        b.position.set(Math.cos(a)*erx,y,Math.sin(a)*erz);
+        b.rotation.y=-a-Math.PI/2;
+        b.receiveShadow=true; scene.add(b);
+      }
+    }
   }
   const COUNT=def.crowdCount;
   const bodyGeo=new THREE.CylinderGeometry(0.16,0.23,0.62,12);
@@ -1047,10 +1298,19 @@ function buildArenaEnvironment(def){
   const dummy=new THREE.Object3D(); const col=new THREE.Color();
   const palette=[0x334155,0x7f1d1d,0x1e3a5f,0x365314,0x713f12,0x581c87,0x831843,0x0f766e,0x9a3412,0x475569];
   for(let i=0;i<COUNT;i++){
-    const tier=Math.floor(Math.random()*def.tiers), side=Math.floor(Math.random()*3);
-    const r=def.crowdR+tier*def.tierStep, y=1.0+tier*0.85, along=rand(-r*0.95,r*0.95);
-    let x,z,ry;
-    if(side===0){ x=along; z=r; ry=Math.PI; } else if(side===1){ x=along; z=-r-4; ry=0; } else { x=(Math.random()<.5?-r:r); z=along; ry=x<0?Math.PI/2:-Math.PI/2; }
+    const tier=Math.floor(Math.random()*def.tiers);
+    let x,z,ry,y;
+    if(def.shape==='rect'){
+      const side=Math.floor(Math.random()*3);
+      const r=def.crowdR+tier*def.tierStep; y=1.0+tier*0.85;
+      const along=rand(-r*0.95,r*0.95);
+      if(side===0){ x=along; z=r; ry=Math.PI; } else if(side===1){ x=along; z=-r-4; ry=0; } else { x=(Math.random()<.5?-r:r); z=along; ry=x<0?Math.PI/2:-Math.PI/2; }
+    } else {
+      const a=Math.random()*Math.PI*2;
+      const erx=def.rx+tier*def.tierStep, erz=def.rz+tier*def.tierStep*0.85;
+      y=1.05+tier*0.95;
+      x=Math.cos(a)*erx; z=Math.sin(a)*erz; ry=Math.atan2(-x,-z);
+    }
     dummy.position.set(x,y+0.31,z); dummy.rotation.set(0,ry+rand(-0.25,0.25),0); dummy.scale.setScalar(rand(0.9,1.1)); dummy.updateMatrix();
     bodies.setMatrixAt(i,dummy.matrix);
     bodies.setColorAt(i, col.setHex(palette[Math.floor(Math.random()*palette.length)]).multiplyScalar(rand(0.55,1.15)));
@@ -1061,9 +1321,17 @@ function buildArenaEnvironment(def){
   // Camera flashes
   const flashPos=new Float32Array(160*3);
   for(let i=0;i<160;i++){
-    const tier=Math.floor(Math.random()*def.tiers), r=def.crowdR+tier*def.tierStep, along=rand(-r,r);
-    const side=Math.random()<0.55?1:-1;
-    flashPos[i*3]=along; flashPos[i*3+1]=1.4+tier*0.85+rand(0,0.7); flashPos[i*3+2]=side*r + (Math.random()<.3?rand(-2,2):0);
+    const tier=Math.floor(Math.random()*def.tiers);
+    let fx,fz,fy;
+    if(def.shape==='rect'){
+      const r=def.crowdR+tier*def.tierStep, along=rand(-r,r);
+      const side=Math.random()<0.55?1:-1;
+      fx=along; fy=1.4+tier*0.85+rand(0,0.7); fz=side*r + (Math.random()<.3?rand(-2,2):0);
+    } else {
+      const a=Math.random()*Math.PI*2;
+      fx=Math.cos(a)*(def.rx+tier*def.tierStep); fz=Math.sin(a)*(def.rz+tier*def.tierStep*0.85); fy=1.45+tier*0.95+rand(0,0.7);
+    }
+    flashPos[i*3]=fx; flashPos[i*3+1]=fy; flashPos[i*3+2]=fz;
   }
   const fg=new THREE.BufferGeometry(); fg.setAttribute('position', new THREE.BufferAttribute(flashPos,3));
   crowdFlashMat=new THREE.PointsMaterial({color:0xffffff,size:0.22,transparent:true,opacity:0,blending:THREE.AdditiveBlending,depthWrite:false});
@@ -1243,6 +1511,8 @@ function buildPirateStage(def){
 }
 function buildArenaExtras(def){
   if(def.pirate) buildPirateStage(def); else buildStage(def);
+  buildStadiumRoof(def);
+  buildBigScreens(def);
   if(def.dome){
     const dome=new THREE.Mesh(new THREE.SphereGeometry(30,36,18,0,Math.PI*2,0,1.25), new THREE.MeshStandardMaterial({color:0x2a1a0f,roughness:1,side:THREE.BackSide,envMapIntensity:0.15}));
     dome.position.y=-3; arenaGroup.add(dome);
@@ -3951,6 +4221,24 @@ function updateCategoryUI(){
     c.classList.toggle('opacity-40',dis);
   });
 }
+function buildArenaCards(){
+  const ars=$('arenaSelectRumble');
+  if(ars) ars.innerHTML=ARENAS.map(a=>`<option value="${a.id}">${a.name} — ${a.city}</option>`).join('');
+  const grid=$('arenaGrid');
+  if(!grid) return;
+  grid.innerHTML=ARENAS.map(a=>`<button type="button" class="arenaCard glass rounded-2xl overflow-hidden text-left" data-arena="${a.id}">
+    <div style="height:52px;background:${a.preview||'linear-gradient(135deg,#334155,#64748b)'}"></div>
+    <div class="p-3.5"><div class="font-black text-base leading-tight">${a.name}</div>
+    <div class="text-[10px] font-black tracking-widest text-amber-300">${a.city} · ${a.shape==='rect'?'RECTANGULAR BOWL':a.shape==='round'?'CRICKET OVAL':'AFL OVAL'}${a.track?' · ATHLETICS TRACK':''}</div>
+    <div class="text-xs text-zinc-300 mt-1 leading-snug">${a.desc||''}</div></div>
+  </button>`).join('');
+  grid.querySelectorAll('.arenaCard').forEach(card=>card.addEventListener('click',()=>{
+    initAudio();
+    setArena(card.dataset.arena);
+    syncFlowUI();
+    playThud('punch');
+  }));
+}
 function syncFlowUI(){
   matchCategory = matchType==='tag' ? 'tag' : 'singles';
   updateCategoryUI();
@@ -4142,7 +4430,7 @@ function runSelfTests(){
   const t=(name,fn)=>{ let ok=false; try{ ok=!!fn(); }catch(e){ ok=false; } out.push({name,ok}); };
   t('Roster expanded to 110 generic wrestlers', ()=>ROSTER.length===110);
   t('Seven stipulations registered', ()=>['standard','battle','rumble','lms','nodq','cage','ironman'].every(s=>!!STIP_LABELS[s]&&!!STIP_DESC[s]));
-  t('Six arenas + stage builders registered', ()=>ARENAS.length===6&&typeof buildStage==='function'&&typeof buildPirateStage==='function'&&typeof setArena==='function');
+  t('60 arenas + stage builders registered', ()=>ARENAS.length===60&&typeof buildStage==='function'&&typeof buildPirateStage==='function'&&typeof setArena==='function'&&ARENAS.filter(a=>a.name.startsWith('WRESTLEMANIA')).length===42);
   t('All-CPU demo option available', ()=>typeof allCpu==='boolean'&&typeof padState==='function');
   t('Entrance path heights sane (ring/stage/ramp/floor)', ()=>floorHeightAt(0,0)===RING_Y&&floorHeightAt(0,-13.9)===1.25&&floorHeightAt(0,-9.6)>0.5&&floorHeightAt(0,-20)===0);
   t('Rumble sizes build 30/40/50 unique entrants', ()=>{ const mc=matchCount, en=[...entrants]; const ok=[30,40,50].every(n=>{ matchCount=n; const e=buildEntrantsRandom(); return e.length===n&&new Set(e).size===n; }); matchCount=mc; entrants=en; return ok; });
@@ -4240,12 +4528,6 @@ function wireUI(){
     stipulation=c.dataset.stip;
     if(matchType==='tag'&&!['standard','nodq','ladder','tlc'].includes(stipulation)) stipulation='standard';
     syncFlowUI(); setDemoFighters();
-    playThud('punch');
-  }));
-  document.querySelectorAll('.arenaCard').forEach(card=>card.addEventListener('click',()=>{
-    initAudio();
-    setArena(card.dataset.arena);
-    syncFlowUI();
     playThud('punch');
   }));
   const btnTypeBack=$('btnTypeBack'); if(btnTypeBack) btnTypeBack.addEventListener('click',()=>{ showScreen('menuScreen'); setDemoFighters(); });
@@ -4402,12 +4684,13 @@ function init(){
   });
   fabricTex.wrapS=fabricTex.wrapT=THREE.RepeatWrapping; fabricTex.repeat.set(3,3);
 
-  setArena('legends');
+  setArena('marvel');
   buildCage();
   buildWeapons();
   buildLadderProps();
   buildParticles();
   buildRef();
+  buildArenaCards();
   wireUI();
   buildRosterGrid();
   updateSelectUI();

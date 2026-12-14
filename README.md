@@ -48,7 +48,7 @@ Tag variants: **Tornado Tag** (everyone legal, no tags) and **Tag Elimination** 
 
 ## Arenas
 
-Legends Arena (indoor bowl) · The Garden Dome (MSG-style dome + centre-hung scoreboard cube) · Cowboy Dome (giant stadium, 4-sided video board, roof beams) · Sunshine Bowl (open-air sunset stadium, floodlights) · Neon Palace (Vegas-style neon) · **Treasure Bay Stadium** (really big outdoor bowl modelled on the **WrestleMania 37 pirate-ship stage** — full ship hull, masts, skull sails, waving pirate flag, cannons and lanterns; wrestlers enter from its deck). Every arena has a stage + entrance ramp: LED backdrop screen with the venue name, marquee bulbs, curtains, and lit ramp rails.
+Legends Arena (indoor bowl) · The Garden Dome (MSG-style dome + centre-hung scoreboard cube) · Cowboy Dome (giant stadium, 4-sided video board, roof beams) · Sunshine Bowl (open-air sunset stadium, floodlights) · Neon Palace (Vegas-style neon) · **Treasure Bay Stadium** (really big outdoor bowl modelled on the **WrestleMania 37 pirate-ship stage** — full ship hull, masts, skull sails, waving pirate flag, cannons and lanterns; wrestlers enter from its deck). The roster also includes **42 WrestleMania-year stadiums** labelled Wrestlemania 1–42 Stadium, each modelled on that year's venue/set (MSG garden shows, Silverdome, SkyDome, Caesars Palace lot, Astrodome, Superdome, AT&T Stadium, SoFi, the empty PC for WM36, pirate-ship WM37...). Every arena has a stage + entrance ramp: LED backdrop screen with the venue name, marquee bulbs, curtains, and lit ramp rails.
 
 ## Controls
 
@@ -71,7 +71,7 @@ Headliners include John Cena, The Undertaker, Stone Cold Steve Austin, Brock Les
 - Fill finishers, damage/heal, reset positions, swap sides
 - Live per-wrestler state readout + FPS; **Run code self-tests** (20 checks: roster, stipulations, arenas, entrant builder at 30/40/50, damage/kickout formulas, entrance heights)
 
-Suggested passes: Exhibition flow (all types) → tag swap at the corner → cage escape → LMS 10-count vs dummy → Iron Man scoring → 30-man Rumble force-filled at 1.5× → arena tour (all six, incl. the pirate ship).
+Suggested passes: Exhibition flow (all types) → tag swap at the corner → cage escape → LMS 10-count vs dummy → Iron Man scoring → 30-man Rumble force-filled at 1.5× → arena tour (all 60, incl. the pirate ship).
 
 ## Tech / release
 

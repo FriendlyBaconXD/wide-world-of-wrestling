@@ -138,14 +138,6 @@
     <button type="button" id="btnTestHud" class="testBtn !bg-amber-500/90 !text-black font-black" title="Toggle Test Lab (`)">🧪 TEST LAB (`)</button>
   </div>
 
-  <!-- Bottom-left controls hint -->
-  <div id="controlsHint" class="absolute bottom-3 left-3 glass rounded-xl px-3 py-2 text-[11px] leading-5 hidden lg:block pointer-events-none">
-    <div><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> Move · <kbd>Shift</kbd> Sprint · <kbd>Space</kbd> Dodge</div>
-    <div><kbd>J</kbd> Punch · <kbd>K</kbd> Kick · <kbd>L</kbd> Grapple · <kbd>U</kbd> Finisher · <kbd>E</kbd> Pin · <kbd>T</kbd> Taunt · <kbd>F</kbd> Weapon</div>
-    <div class="text-zinc-400"><kbd>C</kbd> Camera · <kbd>`</kbd> Test Lab · <kbd>Esc</kbd> Pause · 🎮 Start pauses</div>
-    <div id="padStatus" class="text-zinc-500">🎮 No gamepad detected — connect &amp; press any button</div>
-  </div>
-
   <!-- Commentary booth -->
   <div class="absolute bottom-[94px] left-1/2 -translate-x-1/2 w-[min(640px,92vw)] pointer-events-none flex flex-col gap-1" style="z-index:31">
     <div id="commPlay" class="hidden items-start gap-2">
@@ -501,13 +493,23 @@
 
 <!-- ============================== PAUSE ============================== -->
 <section id="pauseScreen" class="screen hidden" style="z-index:50; background:rgba(2,3,10,.66)">
-  <div class="glass rounded-2xl p-7 text-center w-[340px]">
+  <div class="glass rounded-2xl p-7 text-center w-[420px] max-w-[94vw]">
     <h3 class="font-black text-4xl tracking-wide">PAUSED</h3>
     <p class="text-xs text-zinc-400 mt-1">Press <kbd>Esc</kbd> to resume · <kbd>`</kbd> toggles the Test Lab in-match</p>
     <div class="flex flex-col gap-2.5 mt-5">
       <button type="button" id="btnResume" class="btnPrimary rounded-xl px-6 py-3 font-black text-lg">RESUME</button>
       <button type="button" id="btnPauseRestart" class="btnGhost rounded-xl px-6 py-2.5 font-black">Restart match</button>
       <button type="button" id="btnPauseQuit" class="btnGhost rounded-xl px-6 py-2.5 font-black">Quit to main menu</button>
+    </div>
+    <div class="mt-5 text-left rounded-xl bg-white/5 border border-white/10 p-3 text-[11px] leading-5">
+      <div class="font-black tracking-widest text-amber-300 text-[10px] mb-1">CONTROLS — PLAYER 1</div>
+      <div><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> Move · <kbd>Shift</kbd> Sprint · <kbd>Space</kbd> Dodge</div>
+      <div><kbd>J</kbd> Punch · <kbd>K</kbd> Kick · <kbd>L</kbd> Grapple/Tag/Climb · <kbd>U</kbd> Finisher · <kbd>E</kbd> Pin · <kbd>F</kbd> Weapon · <kbd>T</kbd> Taunt</div>
+      <div class="mt-2 font-black tracking-widest text-sky-300 text-[10px] mb-1">PLAYER 2 (LOCAL) · 🎮 GAMEPAD</div>
+      <div>Arrows move · <kbd>,</kbd> Punch · <kbd>.</kbd> Kick · <kbd>/</kbd> Grapple · <kbd>R-Shift</kbd> Finisher · <kbd>Enter</kbd> Pin · <kbd>B</kbd> Weapon</div>
+      <div class="text-zinc-400 mt-1">Pad: stick/D-pad move · A punch · X kick · B dodge · Y grapple · RB finisher · LB pin · LT/RT sprint · L3 weapon · R3 taunt · Start pause</div>
+      <div id="padStatus" class="text-zinc-500 mt-1">🎮 No gamepad detected — connect &amp; press any button</div>
+      <div class="text-zinc-500 mt-1"><kbd>C</kbd> Camera · <kbd>`</kbd> Test Lab · <kbd>M</kbd> Mute</div>
     </div>
   </div>
 </section>

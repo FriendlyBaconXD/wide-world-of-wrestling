@@ -5,9 +5,16 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Wide World of Wrestling — 3D Wrestling Game</title>
 <script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,500;0,600;0,700;0,800;1,600;1,700;1,800&family=Barlow:wght@400;600;700;800&display=swap" rel="stylesheet">
 <style>
   * { -webkit-tap-highlight-color: transparent; }
-  html, body { margin:0; padding:0; overflow:hidden; background:#05060f; font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; color:#e5e7eb; }
+  html, body { margin:0; padding:0; overflow:hidden; background:#05060f; font-family: 'Barlow', system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; color:#e5e7eb; }
+  h1, h2, h3, #splashTitle, #timerEl { font-family:'Barlow Condensed', Impact, 'Arial Narrow', sans-serif; font-style:italic; text-transform:uppercase; letter-spacing:.015em; }
+  #p1Name, #p2Name { font-family:'Barlow Condensed', Impact, sans-serif; font-style:italic; text-transform:uppercase; font-size:1.3em; letter-spacing:.02em; display:inline-block; padding:1px 18px 1px 10px; background:linear-gradient(90deg, rgba(0,0,0,.72), rgba(0,0,0,.25) 75%, transparent); clip-path:polygon(0 0, 100% 0, calc(100% - 14px) 100%, 0 100%); }
+  #p2Name { padding:1px 10px 1px 18px; background:linear-gradient(270deg, rgba(0,0,0,.72), rgba(0,0,0,.25) 75%, transparent); clip-path:polygon(14px 0, 100% 0, 100% 100%, 0 100%); }
+  .bar-shell::after { content:''; position:absolute; inset:0; background:repeating-linear-gradient(90deg, transparent 0 22px, rgba(0,0,0,.38) 22px 24px); pointer-events:none; }
+  .typeCard, .arenaCard, .stipCard { clip-path: polygon(14px 0, 100% 0, 100% calc(100% - 14px), calc(100% - 14px) 100%, 0 100%, 0 14px); }
+  .screen h2 { border-left:6px solid #dc2626; padding-left:14px; }
   #scene canvas { display:block; }
   .vignette { background: radial-gradient(ellipse at center, transparent 52%, rgba(0,0,0,.55) 100%); }
   .glass { background: rgba(8,10,24,.72); backdrop-filter: blur(10px); border:1px solid rgba(255,255,255,.12); box-shadow: 0 12px 40px rgba(0,0,0,.5); }
@@ -30,24 +37,26 @@
   #pinCount { position:fixed; left:50%; top:44%; transform:translate(-50%,-50%); z-index:36; pointer-events:none; font-weight:1000; font-size:clamp(80px,16vw,190px); line-height:1; color:#fff; text-shadow:0 0 30px rgba(239,68,68,.9), 0 8px 0 #991b1b, 0 18px 40px rgba(0,0,0,.8); opacity:0; }
   #pinCount.pop { animation: pinPop .65s ease-out both; }
   @keyframes pinPop { 0%{opacity:0; transform:translate(-50%,-50%) scale(2.4)} 25%{opacity:1; transform:translate(-50%,-50%) scale(.92)} 45%{transform:translate(-50%,-50%) scale(1.08)} 100%{opacity:1; transform:translate(-50%,-50%) scale(1)} }
-  .titleGrad { background: linear-gradient(180deg,#fff 15%,#fbbf24 45%,#f97316 75%,#dc2626); -webkit-background-clip:text; background-clip:text; color:transparent; filter: drop-shadow(0 4px 0 rgba(0,0,0,.55)) drop-shadow(0 0 26px rgba(249,115,22,.35)); }
+  .titleGrad { background: linear-gradient(180deg,#ffffff 18%,#fecaca 42%,#ef4444 72%,#7f1d1d); -webkit-background-clip:text; background-clip:text; color:transparent; filter: drop-shadow(0 4px 0 rgba(0,0,0,.6)) drop-shadow(0 0 26px rgba(220,38,38,.4)); }
   .screen { position:fixed; inset:0; z-index:40; display:flex; align-items:center; justify-content:center; overflow-y:auto; padding:20px; }
   .menuBg { background: linear-gradient(180deg, rgba(3,4,12,.62) 0%, rgba(3,4,12,.35) 42%, rgba(3,4,12,.82) 100%); }
   .selBg { background: linear-gradient(180deg, rgba(3,4,12,.78), rgba(3,4,12,.88)); }
-  .btnPrimary { background: linear-gradient(180deg,#f59e0b,#ea580c); border:1px solid #fbbf24; box-shadow:0 6px 0 #7c2d12, 0 14px 30px rgba(0,0,0,.5); transition: transform .08s, filter .15s; }
+  .btnPrimary { background: linear-gradient(180deg,#ef4444,#991b1b); border:1px solid #fca5a5; box-shadow:0 6px 0 #450a0a, 0 14px 30px rgba(0,0,0,.55); transition: transform .08s, filter .15s; clip-path: polygon(12px 0, 100% 0, calc(100% - 12px) 100%, 0 100%); font-family:'Barlow Condensed', Impact, sans-serif; font-style:italic; text-transform:uppercase; letter-spacing:.05em; }
   .btnPrimary:hover { filter:brightness(1.15); transform:translateY(-1px); }
-  .btnPrimary:active { transform:translateY(4px); box-shadow:0 2px 0 #7c2d12; }
-  .btnGhost { background: rgba(255,255,255,.07); border:1px solid rgba(255,255,255,.2); transition: background .15s, transform .08s; }
+  .btnPrimary:active { transform:translateY(4px); box-shadow:0 2px 0 #450a0a; }
+  .btnGhost { background: linear-gradient(180deg, rgba(255,255,255,.10), rgba(255,255,255,.04)); border:1px solid rgba(255,255,255,.22); transition: background .15s, transform .08s, border-color .15s; clip-path: polygon(10px 0, 100% 0, calc(100% - 10px) 100%, 0 100%); font-family:'Barlow Condensed', Impact, sans-serif; font-style:italic; text-transform:uppercase; letter-spacing:.04em; }
+  .btnGhost:hover { border-color:#f87171; }
   .btnGhost:hover { background: rgba(255,255,255,.16); }
   .btnGhost:active { transform: translateY(2px); }
-  .rosterCard { transition: transform .12s, box-shadow .12s, border-color .12s; cursor:pointer; text-align:left; width:100%; }
+  .rosterCard { transition: transform .12s, box-shadow .12s, border-color .12s; cursor:pointer; text-align:left; width:100%; flex:0 0 auto; }
   .rosterCard:hover { transform: translateY(-3px); }
   .cardP1 { border:2px solid #38bdf8 !important; box-shadow:0 0 0 2px rgba(56,189,248,.45), 0 0 24px rgba(56,189,248,.5); }
   .cardP2 { border:2px solid #fb7185 !important; box-shadow:0 0 0 2px rgba(251,113,133,.45), 0 0 24px rgba(251,113,133,.5); }
-  .selGlow { border:2px solid #f59e0b !important; box-shadow:0 0 0 2px rgba(245,158,11,.4), 0 0 24px rgba(245,158,11,.45) !important; }
+  .selGlow { border:2px solid #e11d48 !important; box-shadow:0 0 0 2px rgba(225,29,72,.45), 0 0 24px rgba(225,29,72,.5) !important; }
   .typeCard, .arenaCard { transition: transform .12s, box-shadow .12s, border-color .12s; cursor:pointer; }
   .typeCard:hover, .arenaCard:hover { transform: translateY(-2px); }
-  .segBtn.active { background: linear-gradient(180deg,#f59e0b,#ea580c) !important; color:#fff !important; border-color:#fbbf24 !important; }
+  .segBtn.active { background: linear-gradient(180deg,#ef4444,#991b1b) !important; color:#fff !important; border-color:#fca5a5 !important; }
+  select { clip-path: polygon(6px 0, 100% 0, calc(100% - 6px) 100%, 0 100%); }
   select { background:#0b1023; border:1px solid rgba(255,255,255,.25); border-radius:8px; padding:6px 8px; color:#e5e7eb; font-size:13px; }
   kbd { display:inline-block; min-width:22px; text-align:center; padding:1px 6px; border-radius:6px; background:#111827; border:1px solid rgba(255,255,255,.3); border-bottom-width:3px; font-family:ui-monospace, monospace; font-size:11px; color:#fde68a; }
   .scrollThin::-webkit-scrollbar { width:6px } .scrollThin::-webkit-scrollbar-thumb { background:rgba(255,255,255,.25); border-radius:3px }
@@ -128,7 +137,8 @@
   <div id="controlsHint" class="absolute bottom-3 left-3 glass rounded-xl px-3 py-2 text-[11px] leading-5 hidden lg:block pointer-events-none">
     <div><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> Move · <kbd>Shift</kbd> Sprint · <kbd>Space</kbd> Dodge</div>
     <div><kbd>J</kbd> Punch · <kbd>K</kbd> Kick · <kbd>L</kbd> Grapple · <kbd>U</kbd> Finisher · <kbd>E</kbd> Pin · <kbd>T</kbd> Taunt · <kbd>F</kbd> Weapon</div>
-    <div class="text-zinc-400"><kbd>C</kbd> Camera · <kbd>`</kbd> Test Lab · <kbd>Esc</kbd> Pause</div>
+    <div class="text-zinc-400"><kbd>C</kbd> Camera · <kbd>`</kbd> Test Lab · <kbd>Esc</kbd> Pause · 🎮 Start pauses</div>
+    <div id="padStatus" class="text-zinc-500">🎮 No gamepad detected — connect &amp; press any button</div>
   </div>
 
   <!-- Context prompt -->
@@ -175,25 +185,25 @@
 
 <!-- ============================== MAIN MENU ============================== -->
 <section id="menuScreen" class="screen menuBg">
-  <div class="text-center max-w-3xl w-full floatUp">
-    <div class="text-[11px] md:text-xs font-black tracking-[.5em] text-amber-300 mb-1">★ GENERIC LEGENDS · 3D ARCADE WRESTLING ★</div>
+  <div class="text-left max-w-3xl w-full floatUp mx-auto px-2">
+    <div class="text-[11px] md:text-xs font-black tracking-[.5em] text-amber-300 mb-1">★ 110 SUPERSTARS · 5 ARENAS · 7 STIPULATIONS ★</div>
     <h1 class="titleGrad font-black leading-[.92]" style="font-size:clamp(44px,8.5vw,104px)">WIDE WORLD<br><span style="font-size:.62em">OF WRESTLING</span></h1>
-    <p class="mt-3 text-zinc-200 text-sm md:text-base max-w-xl mx-auto">One-on-one test matches with original wrestlers inspired by the archetypes of the all-time greats.<br class="hidden md:block">
-      <span class="text-zinc-400 text-xs md:text-sm">No real names, likenesses or logos — every grappler here is a generic, procedurally-built test character.</span></p>
-    <div class="mt-5 flex flex-wrap items-center justify-center gap-2">
+    <p class="mt-3 text-zinc-200 text-sm md:text-base max-w-xl">One-on-one test matches with original wrestlers inspired by the archetypes of the all-time greats.<br class="hidden md:block">
+      <span class="text-zinc-400 text-xs md:text-sm">Real superstar names with stylised, procedurally-built likenesses — every grappler is modelled in code.</span></p>
+    <div class="mt-5 flex flex-wrap items-center justify-start gap-2">
       <span class="statChip text-amber-300">110 WRESTLERS</span>
       <span class="statChip text-sky-300">7 STIPULATIONS</span>
       <span class="statChip text-fuchsia-300">UP TO 50-MAN RUMBLE</span>
       <span class="statChip text-emerald-300">1V1 · 3-WAY · 4-WAY · 6 · 8</span>
     </div>
-    <div class="mt-4 flex flex-col sm:flex-row flex-wrap items-center justify-center gap-3">
-      <button type="button" id="btnModeCpu" class="btnPrimary rounded-xl px-8 py-3.5 font-black text-lg w-72 sm:w-auto">▶ EXHIBITION vs CPU</button>
-      <button type="button" id="btnModeRumble" class="btnPrimary rounded-xl px-8 py-3.5 font-black text-lg w-72 sm:w-auto" style="background:linear-gradient(180deg,#d946ef,#a21caf);border-color:#f0abfc;box-shadow:0 6px 0 #701a75, 0 14px 30px rgba(0,0,0,.5)">👑 ROYAL RUMBLE</button>
-      <button type="button" id="btnMode2p" class="btnGhost rounded-xl px-7 py-3.5 font-black text-base w-72 sm:w-auto">2P MULTIPLAYER · LOCAL BETA</button>
-      <button type="button" id="btnModeTrain" class="btnGhost rounded-xl px-7 py-3.5 font-black text-base w-72 sm:w-auto">🧪 TRAINING / TEST DUMMY</button>
+    <div class="mt-5 flex flex-col items-stretch gap-2.5 max-w-sm">
+      <button type="button" id="btnModeCpu" class="btnPrimary rounded-none px-8 py-3 font-black text-xl w-full text-left">▶ EXHIBITION vs CPU</button>
+      <button type="button" id="btnModeRumble" class="btnPrimary rounded-none px-8 py-3 font-black text-xl w-full text-left" style="background:linear-gradient(180deg,#d946ef,#a21caf);border-color:#f0abfc;box-shadow:0 6px 0 #701a75, 0 14px 30px rgba(0,0,0,.5)">👑 ROYAL RUMBLE</button>
+      <button type="button" id="btnMode2p" class="btnGhost rounded-none px-8 py-3 font-black text-lg w-full text-left">2P MULTIPLAYER · LOCAL BETA</button>
+      <button type="button" id="btnModeTrain" class="btnGhost rounded-none px-8 py-3 font-black text-lg w-full text-left">🧪 TRAINING / TEST DUMMY</button>
     </div>
     <button type="button" class="howBtn mt-3 text-sm font-bold text-sky-300 hover:text-sky-100 underline underline-offset-4">How to play &amp; controls</button>
-    <div class="mt-5 max-w-3xl mx-auto overflow-hidden rounded-full border border-white/10 bg-black/40 py-1.5" style="mask-image:linear-gradient(90deg,transparent,black 8%,black 92%,transparent)">
+    <div class="mt-5 max-w-2xl overflow-hidden border border-white/10 bg-black/40 py-1.5" style="mask-image:linear-gradient(90deg,transparent,black 8%,black 92%,transparent);clip-path:polygon(14px 0,100% 0,calc(100% - 14px) 100%,0 100%)">
       <div class="marqueeTrack font-black text-[11px] tracking-widest text-amber-200/75"><span id="rosterMarqueeText"></span></div>
     </div>
     <div class="mt-1 text-[10px] tracking-[.3em] text-zinc-500 font-bold">THE FULL 110-WRESTLER ROSTER — SEARCHABLE IN SELECT</div>
@@ -255,6 +265,7 @@
         <button type="button" class="stipCard glass rounded-xl p-3 text-left" data-stip="ironman"><div class="font-black">IRON MAN</div><div class="text-[10px] text-zinc-400 mt-0.5">Most falls wins</div></button>
       </div>
       <div id="stipDesc" class="mt-2 text-sm text-amber-100/90 font-semibold">Standard rules: first pinfall or KO wins.</div>
+      <button type="button" class="allCpuBtn btnGhost rounded-xl px-5 py-2.5 font-black text-sm mt-3">🤖 ALL-CPU MATCH — watch the wrestlers fight (no human controls)</button>
     </div>
     <div class="mt-4 flex flex-wrap items-center justify-center gap-3">
       <button type="button" id="btnTypeBack" class="btnGhost rounded-xl px-6 py-3 font-black">← MAIN MENU</button>
@@ -341,6 +352,7 @@
             <option value="14">14 active (chaos)</option>
           </select></label>
       </div>
+      <button type="button" class="allCpuBtn btnGhost rounded-xl px-5 py-2.5 font-black text-sm mt-4">🤖 ALL-CPU RUMBLE — entrant #1 is CPU too (spectate)</button>
       <div class="text-xs text-zinc-300 leading-5 mt-4 rounded-xl bg-white/5 border border-white/10 p-3">
         New entrants run in from the stage every interval while a slot is free. Eliminate by grapple/finisher at the ropes or by KO over the top — pins don't count. Eliminated? You spectate until there's one survivor. Test Lab can force entrants early.
       </div>
@@ -693,7 +705,9 @@ while(_generated.length<82&&_attempts++<6000){
   const anim=_pick(Object.keys(_genFin));
   let finName=_pick(_genFin[anim]);
   if(_gr()<0.35) finName=`${_pick(_genFinPrefix)} ${finName}`;
-  if(_usedFin.has(finName)) continue;
+  let _ft=0;
+  while(_usedFin.has(finName)&&_ft++<12){ finName=`${_pick(_genFinPrefix)} ${_pick(_genFin[anim])}`; }
+  if(_usedFin.has(finName)) finName=`${finName} ${_generated.length+2}`;
   _usedFin.add(finName);
   const tmpl=_pick(_genTemplates);
   const pal=_pick(_genPalettes);
@@ -748,7 +762,7 @@ const els = {};
  'timerEl','modeLabel','diffLabel','ticker','prompt','announce','pinCount','splash','splashTitle','splashSub',
  'menuScreen','selectScreen','howScreen','pauseScreen','endScreen','rosterGrid','stepLabel','previewP1','previewP2','modeSelectLabel',
  'timeSelect','meterSelect','endTitle','endSub','endMethod','endStats','testPanel','testFps','testState','slowmoRange','slowmoVal','selfTestOut',
- 'p2Panel','multiHud','entrantsLine','stipSelect','stipDesc','rosterSearch','rosterCount','rosterSort','arenaSelect']
+ 'p2Panel','multiHud','entrantsLine','stipSelect','stipDesc','rosterSearch','rosterCount','rosterSort','arenaSelect','padStatus']
  .forEach(id=>els[id]=$(id));
 
 /* ---------------- Audio (synth, no assets) ---------------- */
@@ -1589,17 +1603,35 @@ function buildRef(){
   [kneeL,kneeR].forEach(kn=>{ const b=new THREE.Mesh(new THREE.BoxGeometry(0.14,0.1,0.3), std(0x111827,0.6)); b.position.set(0,-0.3,0.06); kn.add(b); });
   g.position.set(-4.7,RING_Y,-4.7); g.scale.setScalar(0.94);
   scene.add(g);
-  refObj={group:g, parts:{shL,elL,shR,elR,hipL,kneeL,hipR,kneeR,torso}, target:new THREE.Vector3(-4.7,RING_Y,-4.7), slapT:0, walkPhase:0};
+  refObj={group:g, parts:{shL,elL,shR,elR,hipL,kneeL,hipR,kneeR,torso,hips}, target:new THREE.Vector3(-4.7,RING_Y,-4.7), slapT:0, walkPhase:0, reactT:0, mode:'corner', checkWho:null};
 }
 function updateRef(dt){
   if(!refObj) return;
   const r=refObj, g=r.group;
+  // Active referee AI when not counting: follow the action, check downed wrestlers
+  r.mode=r.mode||'corner';
+  if(!pinState&&!lmsState&&(phase==='playing'||phase==='intro')){
+    const act=fighters.filter(f=>!f.eliminated&&!f.disposed&&f.state!=='ringside');
+    const downed=act.find(f=>f.state==='down');
+    if(downed){
+      const p=downed.group.position;
+      r.target.set(clamp(p.x+1.15,-BOUND,BOUND),RING_Y,clamp(p.z+0.7,-BOUND,BOUND));
+      r.mode='check'; r.checkWho=downed;
+    } else if(act.length){
+      let mx=0,mz=0; act.forEach(w=>{mx+=w.group.position.x;mz+=w.group.position.z;});
+      mx/=act.length; mz/=act.length;
+      r.target.set(clamp(mx+(mx>=0?2.7:-2.7),-BOUND,BOUND),RING_Y,clamp(mz+(mz>=0?2.3:-2.3),-BOUND,BOUND));
+      r.mode='follow'; r.checkWho=null;
+    }
+  } else if(phase==='ended'&&winner){
+    r.mode='winner';
+  }
   const to=new THREE.Vector3(r.target.x-g.position.x,0,r.target.z-g.position.z);
   const d=to.length();
   let moving=false;
   if(d>0.15){
     to.normalize();
-    const refSpeed=(pinState||lmsState)?9.5:5.2;
+    const refSpeed=(pinState||lmsState)?9.5:(r.mode==='check'||r.mode==='follow')?6.4:5.2;
     g.position.x+=to.x*Math.min(d,refSpeed*dt); g.position.z+=to.z*Math.min(d,refSpeed*dt);
     g.rotation.y=angleLerp(g.rotation.y, Math.atan2(to.x,to.z), dt*8);
     r.walkPhase+=dt*9; moving=true;
@@ -1608,11 +1640,32 @@ function updateRef(dt){
     g.rotation.y=angleLerp(g.rotation.y, Math.atan2(v.x-g.position.x, v.z-g.position.z), dt*8);
   }
   const p=r.parts, s=moving?Math.sin(r.walkPhase)*0.5:0;
+  if(p.hips) p.hips.position.y=0.92;
   p.hipL.rotation.x=s; p.hipR.rotation.x=-s;
   p.kneeL.rotation.x=Math.max(0,-s)*0.7; p.kneeR.rotation.x=Math.max(0,s)*0.7;
   p.shL.rotation.set(moving?-s*0.7: -0.15,0,0.18); p.shR.rotation.set(moving?s*0.7:-0.15,0,-0.18);
   p.elL.rotation.x=-0.25; p.elR.rotation.x=-0.25;
   p.torso.rotation.x = pinState?0.35:0.05;
+  if(r.mode==='check'&&r.checkWho&&r.checkWho.state==='down'&&!moving){
+    if(p.hips) p.hips.position.y=0.6;
+    p.torso.rotation.x=0.78;
+    p.hipL.rotation.x=-1.25; p.kneeL.rotation.x=1.7;
+    p.hipR.rotation.x=0.35; p.kneeR.rotation.x=0.5;
+    p.shR.rotation.set(-1.15,0,-0.2); p.elR.rotation.x=-0.25;
+    const wp=r.checkWho.group.position;
+    g.rotation.y=angleLerp(g.rotation.y,Math.atan2(wp.x-g.position.x,wp.z-g.position.z),dt*8);
+  }
+  if(r.reactT>0){
+    r.reactT-=dt;
+    p.shL.rotation.set(-0.3,0,2.55); p.elL.rotation.x=-0.3; p.torso.rotation.x=0.12;
+  }
+  if(phase==='ended'&&winner){
+    const wp=winner.group.position;
+    if(Math.hypot(wp.x-g.position.x,wp.z-g.position.z)<2.8){
+      p.shR.rotation.set(-0.2,0,-2.75); p.elR.rotation.x=-0.15; p.torso.rotation.x=0.05;
+      g.rotation.y=angleLerp(g.rotation.y,Math.atan2(wp.x-g.position.x,wp.z-g.position.z),dt*8);
+    }
+  }
   if(r.slapT>0){
     r.slapT-=dt;
     const k=Math.sin(clamp(1-r.slapT/0.35,0,1)*Math.PI);
@@ -1627,7 +1680,7 @@ let paused=false;
 let selected=[0,5], selectingFor=0, gameMode='cpu', difficulty='Normal';
 let timeLimit=180, meterSpeed=1;
 let matchCount=2, stipulation='standard';
-let matchType='ffa', teamSize=1, flowBack='menuScreen', matchCategory='singles';
+let matchType='ffa', teamSize=1, flowBack='menuScreen', matchCategory='singles', allCpu=false;
 let rumbleEntryInterval=5, rumbleMaxActive=10;
 let entrants=[0,5];
 let lmsState=null, ironmanSudden=false, rumbleState=null;
@@ -1678,7 +1731,12 @@ const keysDown=new Set(), keysPrev=new Set();
 const justPressed=code=>keysDown.has(code)&&!keysPrev.has(code);
 
 function emptyIntent(){ return {mx:0,mz:0,sprint:false,punch:false,kick:false,grapple:false,finisher:false,pin:false,dodge:false,taunt:false,pickup:false,mash:0}; }
-function humanIntent(map){
+const padPrev={};
+function padState(idx){ try{ const gps=navigator.getGamepads?navigator.getGamepads():[]; const gp=gps[idx]; return (gp&&gp.connected)?gp:null; }catch(e){ return null; } }
+function padPressed(pad,btn){ return !!(pad&&pad.buttons[btn]&&pad.buttons[btn].pressed); }
+function padJustPressed(idx,btn){ const pad=padState(idx); if(!pad) return false; const prev=padPrev[idx]; return padPressed(pad,btn)&&!(prev&&prev[btn]); }
+function snapshotPads(){ try{ const gps=navigator.getGamepads?navigator.getGamepads():[]; gps.forEach((gp,i)=>{ if(gp) padPrev[i]=gp.buttons.map(b=>b.pressed); }); }catch(e){} }
+function humanIntent(map,padIdx){
   const it=emptyIntent();
   if(keysDown.has(map.left)) it.mx-=1;
   if(keysDown.has(map.right)) it.mx+=1;
@@ -1688,6 +1746,28 @@ function humanIntent(map){
   it.sprint=keysDown.has(map.sprint);
   it.punch=justPressed(map.punch); it.kick=justPressed(map.kick); it.grapple=justPressed(map.grapple);
   it.finisher=justPressed(map.finisher); it.pin=justPressed(map.pin); it.dodge=justPressed(map.dodge); it.taunt=justPressed(map.taunt); it.pickup=justPressed(map.pickup);
+  // Gamepad (standard mapping) merged with keyboard:
+  // Stick/D-pad move · A(0) punch · X(2) kick · B(1) dodge · Y(3) grapple/tag · RB(5) finisher · LB(4) pin · LT/RT sprint · L3(10) weapon · R3(11) taunt
+  const pad=padIdx!==undefined?padState(padIdx):null;
+  if(pad){
+    const ax=pad.axes[0]||0, ay=pad.axes[1]||0;
+    if(Math.abs(ax)>0.18) it.mx+=ax;
+    if(Math.abs(ay)>0.18) it.mz+=ay;
+    if(padPressed(pad,14)) it.mx-=1;
+    if(padPressed(pad,15)) it.mx+=1;
+    if(padPressed(pad,12)) it.mz-=1;
+    if(padPressed(pad,13)) it.mz+=1;
+    const l2=Math.hypot(it.mx,it.mz); if(l2>1){ it.mx/=l2; it.mz/=l2; }
+    if(padPressed(pad,6)||padPressed(pad,7)||(pad.buttons[6]&&pad.buttons[6].value>0.35)||(pad.buttons[7]&&pad.buttons[7].value>0.35)) it.sprint=true;
+    if(padJustPressed(padIdx,0)) it.punch=true;
+    if(padJustPressed(padIdx,2)) it.kick=true;
+    if(padJustPressed(padIdx,1)) it.dodge=true;
+    if(padJustPressed(padIdx,3)) it.grapple=true;
+    if(padJustPressed(padIdx,5)) it.finisher=true;
+    if(padJustPressed(padIdx,4)) it.pin=true;
+    if(padJustPressed(padIdx,10)) it.pickup=true;
+    if(padJustPressed(padIdx,11)) it.taunt=true;
+  }
   it.mash=(it.punch?1:0)+(it.kick?1:0)+(it.grapple?1:0)+(it.finisher?1:0)+(it.dodge?1:0);
   return it;
 }
@@ -1841,7 +1921,7 @@ function aiIntent(w){
 }
 function getIntent(w){
   if(phase!=='playing') return emptyIntent();
-  if(w.controlType==='human') return humanIntent(w.slot===0?KEYS_P1:KEYS_P2);
+  if(w.controlType==='human') return humanIntent(w.slot===0?KEYS_P1:KEYS_P2, w.slot===0?0:1);
   if(w.controlType==='cpu' && !forceDummy) return aiIntent(w);
   return emptyIntent();
 }
@@ -1890,6 +1970,7 @@ function applyDamage(attacker,victim,amount,type){
   victim.lastHitBy=attacker;
   if(victim.state==='pinning'&&pinState&&pinState.attacker===victim) cancelPin();
   if(victim.state==='climb') setTicker(`${victim.def.name}'s cage climb is thwarted!`);
+  if(refObj&&(type==='finisher'||type==='grapple')) refObj.reactT=0.9;
   victim.flashT=0.2;
   victim.comboT=1.3;
   attacker.combo = attacker.comboT>0 ? attacker.combo+1 : 1;
@@ -2866,7 +2947,7 @@ function setupMatch(){
   const initialEntrants = stipulation==='rumble' ? entrants.slice(0,2) : entrants;
   fighters=initialEntrants.map((ri,i)=>makeFighter(ROSTER[ri],i));
   fighters.forEach((w,i)=>{
-    w.controlType = i===0 ? 'human' : (i===1 ? (gameMode==='2p'?'human':gameMode==='cpu'?'cpu':'dummy') : 'cpu');
+    w.controlType = (allCpu&&gameMode==='cpu') ? 'cpu' : (i===0 ? 'human' : (i===1 ? (gameMode==='2p'?'human':gameMode==='cpu'?'cpu':'dummy') : 'cpu'));
     w.intent=emptyIntent();
     w.entryNum=i+1;
     w.team = matchType==='tag' ? (i%2) : i;
@@ -3127,6 +3208,8 @@ function checkMatchEnd(dt){
 function updateMatch(dt){
   if(!fighters.length) return;
   fighters.forEach(w=>{ w.intent=getIntent(w); });
+  if(padJustPressed(0,9)&&(phase==='playing'||phase==='intro')) setPaused(!paused);
+  snapshotPads();
 
   if(phase==='intro'){
     introT+=dt;
@@ -3138,7 +3221,7 @@ function updateMatch(dt){
       }
     });
     const p1=fighters[0];
-    const skip = introT>0.6 && (keysDown.has('Space')||keysDown.has('KeyJ')||keysDown.has('KeyK')||keysDown.has('KeyL'));
+    const skip = introT>0.6 && (keysDown.has('Space')||keysDown.has('KeyJ')||keysDown.has('KeyK')||keysDown.has('KeyL')||padPressed(padState(0),0)||padPressed(padState(0),2));
     const allIn = fighters.every(w=>w.state!=='entering');
     if(skip){
       fighters.forEach(w=>{
@@ -3266,7 +3349,15 @@ function updateCamera(dt){
       const focusW=(!a.eliminated&&!a.disposed)?a:(fighters.find(f=>!f.eliminated&&!f.disposed)||a);
       const camOpp=nearestOpponent(focusW)||b;
       const mid=new THREE.Vector3().addVectors(focusW.group.position,camOpp.group.position).multiplyScalar(0.5);
-      const sep=dist2D(focusW,camOpp);
+      let sep=dist2D(focusW,camOpp);
+      if(allCpu){
+        const alive=fighters.filter(f=>!f.eliminated&&!f.disposed&&f.state!=='ringside');
+        if(alive.length){
+          mid.set(0,0,0); alive.forEach(w=>{mid.x+=w.group.position.x;mid.z+=w.group.position.z;});
+          mid.multiplyScalar(1/alive.length); mid.y=1;
+          sep=Math.max(sep,...alive.map(w=>Math.hypot(w.group.position.x-mid.x,w.group.position.z-mid.z)*2));
+        }
+      }
       const focus = finisherCamT>0 ? mid : mid;
       if(winner){
         camSpeedAngle+=dt*0.25;
@@ -3343,6 +3434,10 @@ function updateHud(force){
       sum.textContent=`RUMBLE · ${aliveN} IN RING · ${rumbleState.queue.length} WAITING · ${outN} OUT`;
     }
   }
+  if(els.padStatus){
+    const gp0=padState(0), gp1=padState(1);
+    els.padStatus.textContent = gp0 ? `🎮 ${(gp0.id||'Gamepad').slice(0,30)} · P1 pad ready${gp1?' · P2 pad ready':''}` : '🎮 No gamepad detected — connect & press any button';
+  }
   if(performance.now()>tickerUntil) els.ticker.style.opacity='0';
   updatePrompt(a,b);
 }
@@ -3386,7 +3481,9 @@ function promptFor(w,labels){
 }
 function updatePrompt(a,b){
   let msg=null;
-  if(phase==='playing'&&stipulation==='rumble'&&a&&a.eliminated){
+  if(phase==='playing'&&allCpu){
+    msg=null;
+  } else if(phase==='playing'&&stipulation==='rumble'&&a&&a.eliminated){
     msg={text:`You're out! Spectating the Royal Rumble…`,cls:'text-zinc-300'};
   } else if(phase==='playing'){
     msg=promptFor(a,PIN_LABELS.p1);
@@ -3426,6 +3523,7 @@ function syncFlowUI(){
   matchCategory = matchType==='tag' ? 'tag' : 'singles';
   updateCategoryUI();
   document.querySelectorAll('.stipCard').forEach(c=>c.classList.toggle('selGlow',c.dataset.stip===stipulation));
+  document.querySelectorAll('.allCpuBtn').forEach(b=>b.classList.toggle('selGlow',allCpu));
   document.querySelectorAll('.typeCard').forEach(c=>{
     const mt=c.dataset.mt||'ffa', cnt=parseInt(c.dataset.count,10), ts=parseInt(c.dataset.teamsize||'1',10);
     c.classList.toggle('selGlow', stipulation!=='rumble'&&mt===matchType&&cnt===matchCount&&ts===teamSize);
@@ -3439,10 +3537,10 @@ function hexCss(c){ return '#'+c.toString(16).padStart(6,'0'); }
 function statBars(def,compact){
   const rows=[['POWER',def.stats.power],['SPEED',def.stats.speed],['TECH',def.stats.tech],['TOUGH',def.stats.tough]];
   return rows.map(([label,v])=>`
-    <div class="flex items-center gap-1.5 ${compact?'text-[9px]':'text-[10px]'}">
-      <span class="w-10 font-black tracking-wider text-zinc-400">${label}</span>
-      <div class="flex-1 h-1.5 rounded bg-white/10 overflow-hidden"><div class="h-full rounded" style="width:${v}%;background:linear-gradient(90deg,#f59e0b,#f97316)"></div></div>
-      <span class="w-6 text-right tabular-nums text-zinc-200">${v}</span>
+    <div class="flex items-center gap-2 ${compact?'text-[11px]':'text-[10px]'}">
+      <span class="${compact?'w-12':'w-10'} font-black tracking-wider text-zinc-400">${label}</span>
+      <div class="flex-1 ${compact?'h-2.5':'h-1.5'} rounded bg-white/10 overflow-hidden"><div class="h-full rounded" style="width:${v}%;background:linear-gradient(90deg,#f59e0b,#f97316)"></div></div>
+      <span class="w-7 text-right tabular-nums text-zinc-200">${v}</span>
     </div>`).join('');
 }
 function avatarHtml(def,sizeClass){
@@ -3470,21 +3568,21 @@ function previewHtml(idx,slot){
   </div>`;
 }
 function rosterCardHtml(def,idx){
-  return `<button type="button" class="rosterCard glass rounded-xl overflow-hidden flex items-stretch gap-3 px-3 py-2" data-idx="${idx}" data-search="${(def.name+' '+def.nick+' '+def.archetype+' '+def.finisher.name).toLowerCase()}">
+  return `<button type="button" class="rosterCard glass rounded-xl overflow-hidden flex items-stretch gap-4 px-4 py-3.5" data-idx="${idx}" data-search="${(def.name+' '+def.nick+' '+def.archetype+' '+def.finisher.name).toLowerCase()}">
     <div class="w-1.5 rounded-full shrink-0" style="background:linear-gradient(180deg,${hexCss(def.colors.primary)},${hexCss(def.colors.secondary)})"></div>
-    ${avatarHtml(def,'w-11 h-11 text-sm self-center')}
+    ${avatarHtml(def,'w-14 h-14 text-base self-center')}
     <div class="flex-1 min-w-0 py-0.5">
       <div class="flex items-center gap-2 flex-wrap">
-        <span class="font-black text-[15px] leading-tight">${def.name}</span>
-        <span class="text-[10px] font-black tracking-wide" style="color:${hexCss(def.colors.accent==0xfacc15?0xfacc15:def.colors.secondary)}">${def.nick}</span>
+        <span class="font-black text-lg leading-tight">${def.name}</span>
+        <span class="text-[11px] font-black tracking-wide" style="color:${hexCss(def.colors.accent==0xfacc15?0xfacc15:def.colors.secondary)}">${def.nick}</span>
         <span class="selTag hidden text-[10px] font-black rounded-full px-2 py-0.5 text-black"></span>
       </div>
-      <div class="text-[10px] text-zinc-400 leading-tight truncate">${def.archetype}</div>
-      <div class="space-y-0.5 mt-1 max-w-[440px]">${statBars(def,true)}</div>
+      <div class="text-xs text-zinc-400 leading-snug">${def.archetype}</div>
+      <div class="space-y-1 mt-1.5 max-w-[480px]">${statBars(def,true)}</div>
     </div>
     <div class="hidden md:flex flex-col items-end justify-center shrink-0 pl-2">
-      <div class="text-[9px] font-black tracking-widest text-fuchsia-300/70">FINISHER</div>
-      <div class="text-xs font-black text-fuchsia-200 whitespace-nowrap">★ ${def.finisher.name}</div>
+      <div class="text-[10px] font-black tracking-widest text-fuchsia-300/70">FINISHER</div>
+      <div class="text-sm font-black text-fuchsia-200 whitespace-nowrap">★ ${def.finisher.name}</div>
     </div>
   </button>`;
 }
@@ -3520,7 +3618,9 @@ function updateSelectUI(){
   validateEntrants();
   const modeText=gameMode==='cpu'?'EXHIBITION · VS CPU':gameMode==='2p'?'LOCAL VERSUS · TWO PLAYERS':'TRAINING · P2 IS A DUMMY';
   els.modeSelectLabel.textContent=`${modeText} · ${matchType==='tag'?`TAG ${teamSize}V${teamSize}`:(matchCount+' ENTRANTS')} · ${STIP_LABELS[stipulation]} · ${arenaDef().short}`;
-  els.stepLabel.innerHTML = selectingFor===0
+  els.stepLabel.innerHTML = allCpu
+    ? `<span class="text-fuchsia-300 font-black">🤖 ALL-CPU DEMO:</span> pick entrants #1/#2 below — every wrestler is CPU-controlled. Sit back and watch! <span class="text-zinc-300 font-bold">· ${ROSTER[selected[0]].name} vs ${ROSTER[selected[1]].name}</span>`
+    : selectingFor===0
     ? `<span class="text-sky-300 font-black">P1:</span> click a wrestler card… <span class="text-zinc-300 font-bold">· ${ROSTER[selected[0]].name} vs ${ROSTER[selected[1]].name}</span>`
     : `<span class="text-rose-300 font-black">P2:</span> click a wrestler card… <span class="text-zinc-300 font-bold">· ${ROSTER[selected[0]].name} vs ${ROSTER[selected[1]].name}</span> <span class="text-zinc-400">(click a card again to reselect P1)</span>`;
   if(els.rosterCount){
@@ -3611,6 +3711,7 @@ function runSelfTests(){
   t('Roster expanded to 110 generic wrestlers', ()=>ROSTER.length===110);
   t('Seven stipulations registered', ()=>['standard','battle','rumble','lms','nodq','cage','ironman'].every(s=>!!STIP_LABELS[s]&&!!STIP_DESC[s]));
   t('Five arenas + stage builder registered', ()=>ARENAS.length===5&&typeof buildStage==='function'&&typeof setArena==='function');
+  t('All-CPU demo option available', ()=>typeof allCpu==='boolean'&&typeof padState==='function');
   t('Entrance path heights sane (ring/stage/ramp/floor)', ()=>floorHeightAt(0,0)===RING_Y&&floorHeightAt(0,-13.9)===1.25&&floorHeightAt(0,-9.6)>0.5&&floorHeightAt(0,-20)===0);
   t('Rumble sizes build 30/40/50 unique entrants', ()=>{ const mc=matchCount, en=[...entrants]; const ok=[30,40,50].every(n=>{ matchCount=n; const e=buildEntrantsRandom(); return e.length===n&&new Set(e).size===n; }); matchCount=mc; entrants=en; return ok; });
   t('Entrant builder stays unique at current size', ()=>{ const before=[...entrants]; const e=buildEntrantsRandom(); const ok=e.length===matchCount&&new Set(e).size===e.length&&e[0]===selected[0]; entrants=before; return ok; });
@@ -3674,8 +3775,8 @@ function wireUI(){
   if(btnRumble) btnRumble.addEventListener('click',()=>{ stipulation='rumble'; matchCount=30; flowBack='rumbleScreen'; showScreen('rumbleScreen'); });
   const mq=$('rosterMarqueeText');
   if(mq){ const txt=ROSTER.map(r=>`${r.name} “${r.nick}”`).join('  ★  ')+'  ★  '; mq.textContent=txt+txt; }
-  $('btnMode2p').addEventListener('click',()=>{ flowBack='menuScreen'; goSelect('2p'); });
-  $('btnModeTrain').addEventListener('click',()=>{ flowBack='menuScreen'; goSelect('train'); });
+  $('btnMode2p').addEventListener('click',()=>{ flowBack='menuScreen'; allCpu=false; goSelect('2p'); });
+  $('btnModeTrain').addEventListener('click',()=>{ flowBack='menuScreen'; allCpu=false; goSelect('train'); });
   // Exhibition flow: match type → arena → wrestler list
   document.querySelectorAll('.typeCard').forEach(card=>card.addEventListener('click',()=>{
     initAudio();
@@ -3692,6 +3793,13 @@ function wireUI(){
     const first=document.querySelector(`.typeCard[data-mt="${matchCategory==='tag'?'tag':'ffa'}"]`);
     if(first) first.click();
     else { updateCategoryUI(); syncFlowUI(); }
+    playThud('punch');
+  }));
+  document.querySelectorAll('.allCpuBtn').forEach(b=>b.addEventListener('click',()=>{
+    initAudio();
+    allCpu=!allCpu;
+    syncFlowUI();
+    setTicker(allCpu?'🤖 All-CPU demo ON — no human wrestler.':'All-CPU demo OFF — you control entrant #1.');
     playThud('punch');
   }));
   document.querySelectorAll('.stipCard').forEach(c=>c.addEventListener('click',()=>{
@@ -3812,6 +3920,11 @@ function wireUI(){
     setTicker('Test Lab: sides swapped');
   });
   $('btnSelfTest').addEventListener('click',runSelfTests);
+  window.addEventListener('gamepadconnected',e=>{
+    setTicker(`🎮 Controller connected: ${(e.gamepad.id||'Gamepad').slice(0,40)} — P${e.gamepad.index+1} ready!`);
+    playThud('bell');
+  });
+  window.addEventListener('gamepaddisconnected',e=>{ setTicker(`🎮 Controller disconnected (P${e.gamepad.index+1}).`); });
   const btnNext=$('btnNextEntrant');
   if(btnNext) btnNext.addEventListener('click',()=>{
     if(stipulation!=='rumble'){ setTicker('Test Lab: next-entrant button works in Royal Rumble mode only.'); return; }
@@ -3877,7 +3990,7 @@ function init(){
       visualTime+=frameDt;
       if(phase==='playing'||phase==='intro'||phase==='ended'){
         updateMatch(frameDt);
-        if(refObj && !pinState && !lmsState && phase!=='ended') refObj.target.set(-4.7,RING_Y,-4.7);
+        if(refObj && !pinState && !lmsState && (phase==='menu'||phase==='select')) refObj.target.set(-4.7,RING_Y,-4.7);
         if(refObj && phase==='ended' && winner) refObj.target.set(
           clamp(winner.group.position.x+2.2,-BOUND,BOUND), RING_Y, clamp(winner.group.position.z+2.2,-BOUND,BOUND));
       }
@@ -3897,6 +4010,10 @@ function init(){
           `pin=${pinState?('count '+pinState.count+' mash '+pinState.mash):'—'} lms=${lmsState?lmsState.count:'—'} phase=${phase}`;
         testT=0.15;
       }
+    }
+    if(paused){
+      if(padJustPressed(0,9)) setPaused(false);
+      snapshotPads();
     }
     keysPrev.clear(); keysDown.forEach(k=>keysPrev.add(k));
     renderer.render(scene,camera);

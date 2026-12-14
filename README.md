@@ -25,6 +25,7 @@ Or unzip a release and open `index.html` in a modern browser with internet acces
   2. **Arena** — five venue cards; the environment rebuilds live behind the menu as you click.
   3. **Wrestler (list style)** — searchable/sortable roster list (110 names). Click for P1, again for P2/CPU; remaining entrants shuffle with 🎲.
 - **👑 Royal Rumble** — its own settings menu: 30/40/50 entrants, arena, CPU difficulty, entrance interval (3–12s), max active in ring (6–14), then wrestler select.
+- **🤖 All-CPU Demo toggle** (in both the Exhibition match-type menu and the Royal Rumble settings) — every wrestler including entrant #1 is CPU-controlled; sit back and watch. Camera frames the whole brawl.
 - **2P Local Versus (Multiplayer Beta)** — local keyboard multiplayer, 1v1.
 - **Training / Test Dummy** — P2 stands still for move testing.
 
@@ -54,6 +55,8 @@ Pins: down them (grapple/finisher), get beside them, pin key. Fresh opponents ki
 
 Universal: `C` camera · `` ` `` Test Lab · `M` mute · `Esc` pause
 
+**Gamepad (standard mapping, both local players):** left stick/D-pad move · **A** punch · **X** kick · **B** dodge · **Y** grapple/tag · **RB** finisher · **LB** pin · **LT/RT** sprint · **L3** weapon · **R3** taunt · **Start** pause. P1 uses pad 1, P2 uses pad 2; pads merge with keyboard input. The HUD (bottom-left) shows the connected pad.
+
 ## Roster (110 real ring names)
 
 Headliners include John Cena, The Undertaker, Stone Cold Steve Austin, Brock Lesnar, Rey Mysterio, Roman Reigns, Shawn Michaels, Big Show, Ultimate Warrior, Kane, Randy Orton, The Rock, CM Punk, Goldberg, AJ Styles, Triple H, Jeff Hardy, Bianca Belair, Bret Hart, Cody Rhodes, Finn Bálor, Bray Wyatt, Kurt Angle, The British Bulldog, Luchasaurus, Samoa Joe, Charlotte Flair and Becky Lynch — plus an 82-name generated undercard (Hulk Hogan, Ric Flair, Seth Rollins, Rhea Ripley, Kenny Omega, Stone… see the searchable list in-game) with deterministic stats/finishers/colors/quotes from curated pools. Likenesses are stylised procedural approximations (gear colors, hair, masks, facepaint), not scans.
@@ -68,6 +71,6 @@ Suggested passes: Exhibition flow (all types) → tag swap at the corner → cag
 
 ## Tech / release
 
-Single `index.html` (Three.js + Tailwind via CDN, procedural higher-poly wrestlers, PBR + RoomEnvironment IBL, canvas textures, instanced crowds, synthesized WebAudio SFX). Rumble caps active bodies and disposes eliminated wrestlers after 6s for performance.
+Presentation: **WWE 2K-style GUI** — condensed italic typography (Barlow Condensed), angular clipped red/black panels and buttons, slanted name plates, segmented health bars, left-aligned slanted main menu. Single `index.html` (Three.js + Tailwind via CDN, procedural higher-poly wrestlers, PBR + RoomEnvironment IBL, canvas textures, instanced crowds, synthesized WebAudio SFX). Rumble caps active bodies and disposes eliminated wrestlers after 6s for performance.
 
 Releases are tagged on GitHub (`v1.0.0` stable) with a downloadable zip of `index.html` + README + LICENSE.

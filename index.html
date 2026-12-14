@@ -64,6 +64,7 @@
   select { background:#0b1023; border:1px solid rgba(255,255,255,.25); border-radius:8px; padding:6px 8px; color:#e5e7eb; font-size:13px; }
   kbd { display:inline-block; min-width:22px; text-align:center; padding:1px 6px; border-radius:6px; background:#111827; border:1px solid rgba(255,255,255,.3); border-bottom-width:3px; font-family:ui-monospace, monospace; font-size:11px; color:#fde68a; }
   .scrollThin::-webkit-scrollbar { width:6px } .scrollThin::-webkit-scrollbar-thumb { background:rgba(255,255,255,.25); border-radius:3px }
+  .hscroll { scrollbar-width:thin; scrollbar-color:rgba(255,255,255,.25) transparent; } .hscroll::-webkit-scrollbar { height:6px; width:auto; }
   input[type=range] { accent-color:#f59e0b; }
   input[type=checkbox] { accent-color:#f59e0b; width:15px; height:15px; }
   .testBtn { font-size:12px; font-weight:700; padding:6px 12px; min-height:32px; border-radius:7px; background:rgba(255,255,255,.08); border:1px solid rgba(255,255,255,.2); display:inline-flex; align-items:center; justify-content:center; text-align:center; line-height:1.15; }
@@ -251,67 +252,67 @@
       <button type="button" id="catSingles" class="catBtn glass rounded-2xl px-5 py-3.5 font-black text-base md:text-lg flex-1" data-cat="singles">👤 SINGLES / FREE-FOR-ALL</button>
       <button type="button" id="catTag" class="catBtn glass rounded-2xl px-5 py-3.5 font-black text-base md:text-lg flex-1" data-cat="tag">👥 TAG TEAM</button>
     </div>
-    <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-3 mt-4" id="matchTypeGrid">
-      <button type="button" class="typeCard glass rounded-2xl p-4 text-left" data-mt="ffa" data-count="2" data-teamsize="1">
+    <div class="flex gap-3 mt-4 overflow-x-auto hscroll scrollThin pb-2" id="matchTypeGrid">
+      <button type="button" class="typeCard glass rounded-2xl p-4 text-left w-[248px] shrink-0" data-mt="ffa" data-count="2" data-teamsize="1">
         <div class="font-black text-xl">SINGLES</div><div class="text-[10px] font-black tracking-widest text-amber-300 mt-0.5">2 WRESTLERS · 1V1</div>
         <div class="text-xs text-zinc-300 mt-1.5 leading-snug">The classic one-on-one test. Pin or KO.</div>
       </button>
-      <button type="button" class="typeCard glass rounded-2xl p-4 text-left" data-mt="ffa" data-count="3" data-teamsize="1">
+      <button type="button" class="typeCard glass rounded-2xl p-4 text-left w-[248px] shrink-0" data-mt="ffa" data-count="3" data-teamsize="1">
         <div class="font-black text-xl">TRIPLE THREAT</div><div class="text-[10px] font-black tracking-widest text-amber-300 mt-0.5">3 WRESTLERS</div>
         <div class="text-xs text-zinc-300 mt-1.5 leading-snug">Three-way chaos. First pin or KO wins.</div>
       </button>
-      <button type="button" class="typeCard glass rounded-2xl p-4 text-left" data-mt="ffa" data-count="4" data-teamsize="1">
+      <button type="button" class="typeCard glass rounded-2xl p-4 text-left w-[248px] shrink-0" data-mt="ffa" data-count="4" data-teamsize="1">
         <div class="font-black text-xl">FATAL 4-WAY</div><div class="text-[10px] font-black tracking-widest text-amber-300 mt-0.5">4 WRESTLERS</div>
         <div class="text-xs text-zinc-300 mt-1.5 leading-snug">Four corners, four egos, one winner.</div>
       </button>
-      <button type="button" class="typeCard glass rounded-2xl p-4 text-left" data-mt="ffa" data-count="6" data-teamsize="1">
+      <button type="button" class="typeCard glass rounded-2xl p-4 text-left w-[248px] shrink-0" data-mt="ffa" data-count="6" data-teamsize="1">
         <div class="font-black text-xl">SIX-MAN MAYHEM</div><div class="text-[10px] font-black tracking-widest text-amber-300 mt-0.5">6 WRESTLERS</div>
         <div class="text-xs text-zinc-300 mt-1.5 leading-snug">Free-for-all brawl. Watch your back.</div>
       </button>
-      <button type="button" class="typeCard glass rounded-2xl p-4 text-left" data-mt="ffa" data-count="8" data-teamsize="1">
+      <button type="button" class="typeCard glass rounded-2xl p-4 text-left w-[248px] shrink-0" data-mt="ffa" data-count="8" data-teamsize="1">
         <div class="font-black text-xl">EIGHT-MAN MAYHEM</div><div class="text-[10px] font-black tracking-widest text-amber-300 mt-0.5">8 WRESTLERS</div>
         <div class="text-xs text-zinc-300 mt-1.5 leading-snug">Full-ring warfare. Pin-breakers everywhere.</div>
       </button>
-      <button type="button" class="typeCard glass rounded-2xl p-4 text-left" data-mt="tag" data-count="4" data-teamsize="2">
+      <button type="button" class="typeCard glass rounded-2xl p-4 text-left w-[248px] shrink-0" data-mt="tag" data-count="4" data-teamsize="2">
         <div class="font-black text-xl">TAG TEAM 👥</div><div class="text-[10px] font-black tracking-widest text-sky-300 mt-0.5">2V2 · YOUR PARTNER IS CPU</div>
         <div class="text-xs text-zinc-300 mt-1.5 leading-snug">Tag with <kbd>L</kbd> at your corner. First pin/KO wins for the team.</div>
       </button>
-      <button type="button" class="typeCard glass rounded-2xl p-4 text-left sm:col-span-2 lg:col-span-3" data-mt="tag" data-count="6" data-teamsize="3">
+      <button type="button" class="typeCard glass rounded-2xl p-4 text-left w-[248px] shrink-0 sm:col-span-2 lg:col-span-3" data-mt="tag" data-count="6" data-teamsize="3">
         <div class="font-black text-xl">SIX-MAN TAG 👥👥</div><div class="text-[10px] font-black tracking-widest text-sky-300 mt-0.5">3V3 · TWO PARTNERS</div>
         <div class="text-xs text-zinc-300 mt-1.5 leading-snug">Full six-person tag warfare — anchor the team, tag smart, survive the chaos.</div>
       </button>
-      <button type="button" class="typeCard glass rounded-2xl p-4 text-left" data-mt="tag" data-count="4" data-teamsize="2" data-tagmode="tornado">
+      <button type="button" class="typeCard glass rounded-2xl p-4 text-left w-[248px] shrink-0" data-mt="tag" data-count="4" data-teamsize="2" data-tagmode="tornado">
         <div class="font-black text-xl">TORNADO TAG 🌪️</div><div class="text-[10px] font-black tracking-widest text-rose-300 mt-0.5">2V2 · NO TAGS NEEDED</div>
         <div class="text-xs text-zinc-300 mt-1.5 leading-snug">All four legal at once — pure bedlam. First pin/KO wins.</div>
       </button>
-      <button type="button" class="typeCard glass rounded-2xl p-4 text-left" data-mt="tag" data-count="6" data-teamsize="3" data-tagmode="tornado">
+      <button type="button" class="typeCard glass rounded-2xl p-4 text-left w-[248px] shrink-0" data-mt="tag" data-count="6" data-teamsize="3" data-tagmode="tornado">
         <div class="font-black text-xl">TORNADO SIX-MAN 🌪️</div><div class="text-[10px] font-black tracking-widest text-rose-300 mt-0.5">3V3 · EVERYONE LEGAL</div>
         <div class="text-xs text-zinc-300 mt-1.5 leading-snug">Six wrestlers, no tags, no mercy. First pin/KO wins it.</div>
       </button>
-      <button type="button" class="typeCard glass rounded-2xl p-4 text-left" data-mt="tag" data-count="4" data-teamsize="2" data-tagmode="elimination">
+      <button type="button" class="typeCard glass rounded-2xl p-4 text-left w-[248px] shrink-0" data-mt="tag" data-count="4" data-teamsize="2" data-tagmode="elimination">
         <div class="font-black text-xl">TAG TEAM ELIMINATION 💀</div><div class="text-[10px] font-black tracking-widest text-rose-300 mt-0.5">2V2 · LOSE A MAN, FIGHT ON ALONE</div>
         <div class="text-xs text-zinc-300 mt-1.5 leading-snug">Pinned or KO'd wrestlers are eliminated — the partner fights on solo. Wipe the team to win.</div>
       </button>
     </div>
     <div class="mt-5">
       <div class="text-[11px] font-black tracking-widest text-zinc-300 mb-2">STIPULATION</div>
-      <div class="grid grid-cols-2 lg:grid-cols-3 gap-2" id="stipGrid">
-        <button type="button" class="stipCard glass rounded-xl p-3 text-left" data-stip="standard"><div class="font-black">STANDARD</div><div class="text-[10px] text-zinc-400 mt-0.5">Pinfall or KO wins</div></button>
-        <button type="button" class="stipCard glass rounded-xl p-3 text-left" data-stip="battle"><div class="font-black">BATTLE ROYALE</div><div class="text-[10px] text-zinc-400 mt-0.5">Over-the-top eliminations</div></button>
-        <button type="button" class="stipCard glass rounded-xl p-3 text-left" data-stip="lms"><div class="font-black">LAST MAN STANDING</div><div class="text-[10px] text-zinc-400 mt-0.5">10-count — no pins</div></button>
-        <button type="button" class="stipCard glass rounded-xl p-3 text-left" data-stip="nodq"><div class="font-black">NO DQ · WEAPONS</div><div class="text-[10px] text-zinc-400 mt-0.5">Chairs &amp; sticks at ringside</div></button>
-        <button type="button" class="stipCard glass rounded-xl p-3 text-left" data-stip="cage"><div class="font-black">STEEL CAGE</div><div class="text-[10px] text-zinc-400 mt-0.5">Pin/KO or climb out</div></button>
-        <button type="button" class="stipCard glass rounded-xl p-3 text-left" data-stip="ironman"><div class="font-black">IRON MAN</div><div class="text-[10px] text-zinc-400 mt-0.5">Most falls wins</div></button>
-        <button type="button" class="stipCard glass rounded-xl p-3 text-left" data-stip="ladder"><div class="font-black">🪜 LADDER MATCH</div><div class="text-[10px] text-zinc-400 mt-0.5">Climb &amp; grab the title</div></button>
-        <button type="button" class="stipCard glass rounded-xl p-3 text-left" data-stip="tlc"><div class="font-black">🪑 TLC</div><div class="text-[10px] text-zinc-400 mt-0.5">Tables · Ladders · Chairs</div></button>
-        <button type="button" class="stipCard glass rounded-xl p-3 text-left" data-stip="tables"><div class="font-black">TABLES MATCH</div><div class="text-[10px] text-zinc-400 mt-0.5">Win through a table</div></button>
-        <button type="button" class="stipCard glass rounded-xl p-3 text-left" data-stip="firstblood"><div class="font-black">🩸 FIRST BLOOD</div><div class="text-[10px] text-zinc-400 mt-0.5">First to bleed loses</div></button>
-        <button type="button" class="stipCard glass rounded-xl p-3 text-left" data-stip="extreme"><div class="font-black">💥 EXTREME RULES</div><div class="text-[10px] text-zinc-400 mt-0.5">Plunder everywhere, pins count</div></button>
-        <button type="button" class="stipCard glass rounded-xl p-3 text-left" data-stip="chamber"><div class="font-black">🔗 ELIMINATION CHAMBER</div><div class="text-[10px] text-zinc-400 mt-0.5">6 in a cage — pods release one by one, last standing wins</div></button>
-        <button type="button" class="stipCard glass rounded-xl p-3 text-left" data-stip="wargames"><div class="font-black">⚔️ WARGAMES</div><div class="text-[10px] text-zinc-400 mt-0.5">3v3 double cage — staggered entry, first pinfall wins</div></button>
-        <button type="button" class="stipCard glass rounded-xl p-3 text-left" data-stip="elimination"><div class="font-black">☠️ SINGLES ELIMINATION</div><div class="text-[10px] text-zinc-400 mt-0.5">Pin/KO eliminates — last one standing wins</div></button>
-        <button type="button" class="stipCard glass rounded-xl p-3 text-left" data-stip="kor"><div class="font-black">👑 KING OF THE RING</div><div class="text-[10px] text-zinc-400 mt-0.5">Tournament: 32 superstars, win 5 matches</div></button>
-        <button type="button" class="stipCard glass rounded-xl p-3 text-left" data-stip="dusty"><div class="font-black">🌪️ DUSTY RHODES TAG TEAM CLASSIC</div><div class="text-[10px] text-zinc-400 mt-0.5">Tournament: 16 teams, win 4 rounds</div></button>
+      <div class="flex gap-2 overflow-x-auto hscroll scrollThin pb-2" id="stipGrid">
+        <button type="button" class="stipCard glass rounded-xl p-3 text-left w-[196px] shrink-0" data-stip="standard"><div class="font-black">STANDARD</div><div class="text-[10px] text-zinc-400 mt-0.5">Pinfall or KO wins</div></button>
+        <button type="button" class="stipCard glass rounded-xl p-3 text-left w-[196px] shrink-0" data-stip="battle"><div class="font-black">BATTLE ROYALE</div><div class="text-[10px] text-zinc-400 mt-0.5">Over-the-top eliminations</div></button>
+        <button type="button" class="stipCard glass rounded-xl p-3 text-left w-[196px] shrink-0" data-stip="lms"><div class="font-black">LAST MAN STANDING</div><div class="text-[10px] text-zinc-400 mt-0.5">10-count — no pins</div></button>
+        <button type="button" class="stipCard glass rounded-xl p-3 text-left w-[196px] shrink-0" data-stip="nodq"><div class="font-black">NO DQ · WEAPONS</div><div class="text-[10px] text-zinc-400 mt-0.5">Chairs &amp; sticks at ringside</div></button>
+        <button type="button" class="stipCard glass rounded-xl p-3 text-left w-[196px] shrink-0" data-stip="cage"><div class="font-black">STEEL CAGE</div><div class="text-[10px] text-zinc-400 mt-0.5">Pin/KO or climb out</div></button>
+        <button type="button" class="stipCard glass rounded-xl p-3 text-left w-[196px] shrink-0" data-stip="ironman"><div class="font-black">IRON MAN</div><div class="text-[10px] text-zinc-400 mt-0.5">Most falls wins</div></button>
+        <button type="button" class="stipCard glass rounded-xl p-3 text-left w-[196px] shrink-0" data-stip="ladder"><div class="font-black">🪜 LADDER MATCH</div><div class="text-[10px] text-zinc-400 mt-0.5">Climb &amp; grab the title</div></button>
+        <button type="button" class="stipCard glass rounded-xl p-3 text-left w-[196px] shrink-0" data-stip="tlc"><div class="font-black">🪑 TLC</div><div class="text-[10px] text-zinc-400 mt-0.5">Tables · Ladders · Chairs</div></button>
+        <button type="button" class="stipCard glass rounded-xl p-3 text-left w-[196px] shrink-0" data-stip="tables"><div class="font-black">TABLES MATCH</div><div class="text-[10px] text-zinc-400 mt-0.5">Win through a table</div></button>
+        <button type="button" class="stipCard glass rounded-xl p-3 text-left w-[196px] shrink-0" data-stip="firstblood"><div class="font-black">🩸 FIRST BLOOD</div><div class="text-[10px] text-zinc-400 mt-0.5">First to bleed loses</div></button>
+        <button type="button" class="stipCard glass rounded-xl p-3 text-left w-[196px] shrink-0" data-stip="extreme"><div class="font-black">💥 EXTREME RULES</div><div class="text-[10px] text-zinc-400 mt-0.5">Plunder everywhere, pins count</div></button>
+        <button type="button" class="stipCard glass rounded-xl p-3 text-left w-[196px] shrink-0" data-stip="chamber"><div class="font-black">🔗 ELIMINATION CHAMBER</div><div class="text-[10px] text-zinc-400 mt-0.5">6 in a cage — pods release one by one, last standing wins</div></button>
+        <button type="button" class="stipCard glass rounded-xl p-3 text-left w-[196px] shrink-0" data-stip="wargames"><div class="font-black">⚔️ WARGAMES</div><div class="text-[10px] text-zinc-400 mt-0.5">3v3 double cage — staggered entry, first pinfall wins</div></button>
+        <button type="button" class="stipCard glass rounded-xl p-3 text-left w-[196px] shrink-0" data-stip="elimination"><div class="font-black">☠️ SINGLES ELIMINATION</div><div class="text-[10px] text-zinc-400 mt-0.5">Pin/KO eliminates — last one standing wins</div></button>
+        <button type="button" class="stipCard glass rounded-xl p-3 text-left w-[196px] shrink-0" data-stip="kor"><div class="font-black">👑 KING OF THE RING</div><div class="text-[10px] text-zinc-400 mt-0.5">Tournament: 32 superstars, win 5 matches</div></button>
+        <button type="button" class="stipCard glass rounded-xl p-3 text-left w-[196px] shrink-0" data-stip="dusty"><div class="font-black">🌪️ DUSTY RHODES TAG TEAM CLASSIC</div><div class="text-[10px] text-zinc-400 mt-0.5">Tournament: 16 teams, win 4 rounds</div></button>
       </div>
       <div id="stipDesc" class="mt-2 text-sm text-amber-100/90 font-semibold">Standard rules: first pinfall or KO wins.</div>
       <button type="button" class="allCpuBtn btnGhost rounded-xl px-5 py-2.5 font-black text-sm mt-3">🤖 ALL-CPU MATCH — watch the wrestlers fight (no human controls)</button>
@@ -5162,6 +5163,9 @@ function wireUI(){
     const first=document.querySelector(`.typeCard[data-mt="${matchCategory==='tag'?'tag':'ffa'}"]`);
     if(first) first.click();
     else { updateCategoryUI(); syncFlowUI(); }
+    const mg=$('matchTypeGrid'), sg=$('stipGrid');
+    if(mg) mg.scrollLeft=0;
+    if(sg) sg.scrollLeft=0;
     playThud('punch');
   }));
   document.querySelectorAll('.allCpuBtn').forEach(b=>b.addEventListener('click',()=>{

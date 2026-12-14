@@ -24,7 +24,7 @@ Or unzip a release and open `index.html` in a modern browser with internet acces
   1. **Match Type + Stipulation** — Singles, Triple Threat, Fatal 4-Way, Six-Man/Eight-Man mayhem, or Tag Team (2v2 / 3v3); plus stipulation picker with rule descriptions.
   2. **Arena** — five venue cards; the environment rebuilds live behind the menu as you click.
   3. **Wrestler (list style)** — searchable/sortable roster list (110 names). Click for P1, again for P2/CPU; remaining entrants shuffle with 🎲.
-- **👑 Royal Rumble** — its own settings menu: 30/40/50 entrants, arena, CPU difficulty, entrance interval (3–12s), max active in ring (6–14), then wrestler select.
+- **👑 Royal Rumble** — its own settings menu: 30/40/50 entrants, CPU difficulty, entrance interval (3–12s), max active in ring (6–14), then its own dedicated arena screen (all 60 venues), then wrestler select.
 - **🤖 All-CPU Demo toggle** (in both the Exhibition match-type menu and the Royal Rumble settings) — every wrestler including entrant #1 is CPU-controlled; sit back and watch. Camera frames the whole brawl.
 - **2P Local Versus (Multiplayer Beta)** — local keyboard multiplayer, 1v1.
 - **Training / Test Dummy** — P2 stands still for move testing.

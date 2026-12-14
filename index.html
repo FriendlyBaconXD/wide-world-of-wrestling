@@ -321,9 +321,9 @@
 <!-- ============================== ARENA MENU ============================== -->
 <section id="arenaScreen" class="screen selBg hidden">
   <div class="w-full max-w-5xl mx-auto">
-    <div class="text-[10px] font-black tracking-[.4em] text-amber-300">STEP 2 OF 3 · EXHIBITION</div>
+    <div id="arenaStepLabel" class="text-[10px] font-black tracking-[.4em] text-amber-300">STEP 2 OF 3 · EXHIBITION</div>
     <h2 class="font-black text-3xl md:text-5xl tracking-wide mt-1">PICK YOUR ARENA</h2>
-    <p class="text-zinc-300 text-sm mt-1">Five venues modelled on famous real-world arenas. The arena rebuilds live behind this menu.</p>
+    <p class="text-zinc-300 text-sm mt-1">60 venues — Australian stadiums plus Wrestlemania 1–42 stadiums. The arena rebuilds live behind this menu.</p>
     <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-3 mt-4" id="arenaGrid">
       <button type="button" class="arenaCard glass rounded-2xl overflow-hidden text-left" data-arena="legends">
         <div style="height:56px;background:linear-gradient(135deg,#0b1023,#1e3a5f 60%,#38bdf8)"></div>
@@ -362,7 +362,7 @@
   <div class="w-full max-w-3xl mx-auto">
     <div class="text-[10px] font-black tracking-[.4em] text-fuchsia-300">ROYAL RUMBLE · SETTINGS</div>
     <h2 class="font-black text-3xl md:text-5xl tracking-wide mt-1">👑 ROYAL RUMBLE</h2>
-    <p class="text-zinc-300 text-sm mt-1">Everyone over the top rope. Configure the field, then pick your wrestler (#1) and the #2 entrant.</p>
+    <p class="text-zinc-300 text-sm mt-1">Everyone over the top rope. Configure the field, then pick your arena, then your wrestler (#1) and the #2 entrant.</p>
     <div class="glass rounded-2xl p-4 mt-4">
       <div class="text-[11px] font-black tracking-widest text-zinc-300">ENTRANT COUNT</div>
       <div class="flex flex-wrap gap-2 mt-2">
@@ -371,15 +371,6 @@
         <button type="button" class="countBtn segBtn btnGhost rounded-lg px-5 py-2.5 font-black" data-count="50">50 SUPERS</button>
       </div>
       <div class="grid sm:grid-cols-2 gap-x-5 gap-y-3 mt-4">
-        <label class="text-[11px] font-black tracking-widest text-zinc-300 flex items-center justify-between gap-2">ARENA
-          <select id="arenaSelectRumble">
-            <option value="legends">Legends Arena</option>
-            <option value="garden">The Garden Dome</option>
-            <option value="cowboy">Cowboy Dome</option>
-            <option value="sunshine">Sunshine Bowl</option>
-            <option value="neon">Neon Palace</option>
-            <option value="pirate">Treasure Bay Stadium (pirate ship)</option>
-          </select></label>
         <label class="text-[11px] font-black tracking-widest text-zinc-300 flex items-center justify-between gap-2">CPU DIFFICULTY
           <select id="rumbleDiffSelect">
             <option value="Easy">Easy</option>
@@ -401,6 +392,7 @@
             <option value="14">14 active (chaos)</option>
           </select></label>
       </div>
+      <div class="text-[11px] font-black tracking-widest text-zinc-300 mt-4">ARENA · <span id="rumbleArenaName" class="text-fuchsia-300">—</span> <span class="normal-case tracking-normal font-semibold text-zinc-400">(picked on the arena screen)</span></div>
       <button type="button" class="allCpuBtn btnGhost rounded-xl px-5 py-2.5 font-black text-sm mt-4">🤖 ALL-CPU RUMBLE — entrant #1 is CPU too (spectate)</button>
       <div class="text-xs text-zinc-300 leading-5 mt-4 rounded-xl bg-white/5 border border-white/10 p-3">
         New entrants run in from the stage every interval while a slot is free. Eliminate by grapple/finisher at the ropes or by KO over the top — pins don't count. Eliminated? You spectate until there's one survivor. Test Lab can force entrants early.
@@ -408,7 +400,7 @@
     </div>
     <div class="mt-4 flex flex-wrap items-center justify-center gap-3">
       <button type="button" id="btnRumbleBack" class="btnGhost rounded-xl px-6 py-3 font-black">← MAIN MENU</button>
-      <button type="button" id="btnStartRumbleSetup" class="btnPrimary rounded-xl px-10 py-3.5 font-black text-lg" style="background:linear-gradient(180deg,#d946ef,#a21caf);border-color:#f0abfc;box-shadow:0 6px 0 #701a75, 0 14px 30px rgba(0,0,0,.5)">CHOOSE WRESTLER ▶</button>
+      <button type="button" id="btnStartRumbleSetup" class="btnPrimary rounded-xl px-10 py-3.5 font-black text-lg" style="background:linear-gradient(180deg,#d946ef,#a21caf);border-color:#f0abfc;box-shadow:0 6px 0 #701a75, 0 14px 30px rgba(0,0,0,.5)">CHOOSE ARENA ▶</button>
     </div>
   </div>
 </section>
@@ -2113,7 +2105,7 @@ let paused=false;
 let selected=[0,5], selectingFor=0, gameMode='cpu', difficulty='Normal';
 let timeLimit=180, meterSpeed=1;
 let matchCount=2, stipulation='standard';
-let matchType='ffa', teamSize=1, flowBack='menuScreen', matchCategory='singles', allCpu=false, tagMode='standard';
+let matchType='ffa', teamSize=1, flowBack='menuScreen', matchCategory='singles', allCpu=false, tagMode='standard', arenaFromRumble=false;
 const LADDER_POS={x:0.8,z:-0.4};
 let ladderGroup=null, titleMesh=null, tables=[], pirateFlag=null, ladderMesh=null;
 let rumbleEntryInterval=5, rumbleMaxActive=10;
@@ -4324,6 +4316,9 @@ function syncFlowUI(){
   });
   document.querySelectorAll('.arenaCard').forEach(c=>c.classList.toggle('selGlow',c.dataset.arena===currentArenaId));
   const ars=$('arenaSelectRumble'); if(ars) ars.value=currentArenaId;
+  const arn=$('rumbleArenaName'); if(arn){ const ad=arenaDef(); arn.textContent=`${ad.name.toUpperCase()} · ${ad.city.toUpperCase()}`; }
+  const asl=$('arenaStepLabel'); if(asl) asl.textContent=arenaFromRumble?'ROYAL RUMBLE · STEP 2 OF 3':'STEP 2 OF 3 · EXHIBITION';
+  const abb=$('btnArenaBack'); if(abb) abb.textContent=arenaFromRumble?'← ROYAL RUMBLE SETTINGS':'← MATCH TYPE';
   const rd=$('rumbleDiffSelect'); if(rd) rd.value=difficulty;
   updateSelectUI();
 }
@@ -4605,16 +4600,17 @@ function wireUI(){
     playThud('punch');
   }));
   const btnTypeBack=$('btnTypeBack'); if(btnTypeBack) btnTypeBack.addEventListener('click',()=>{ showScreen('menuScreen'); setDemoFighters(); });
-  const btnToArena=$('btnToArena'); if(btnToArena) btnToArena.addEventListener('click',()=>{ showScreen('arenaScreen'); });
-  const btnArenaBack=$('btnArenaBack'); if(btnArenaBack) btnArenaBack.addEventListener('click',()=>{ showScreen('matchTypeScreen'); });
+  const btnToArena=$('btnToArena'); if(btnToArena) btnToArena.addEventListener('click',()=>{ arenaFromRumble=false; showScreen('arenaScreen'); });
+  const btnArenaBack=$('btnArenaBack'); if(btnArenaBack) btnArenaBack.addEventListener('click',()=>{ showScreen(arenaFromRumble?'rumbleScreen':'matchTypeScreen'); });
   const btnToWrestlers=$('btnToWrestlers'); if(btnToWrestlers) btnToWrestlers.addEventListener('click',()=>{ flowBack='arenaScreen'; goSelect('cpu'); });
-  // Royal Rumble flow: its own settings menu → wrestler list
+  // Royal Rumble flow: its own settings menu → dedicated arena screen → wrestler list
   const btnRumbleBack=$('btnRumbleBack'); if(btnRumbleBack) btnRumbleBack.addEventListener('click',()=>{ showScreen('menuScreen'); setDemoFighters(); });
   const btnStartRumbleSetup=$('btnStartRumbleSetup'); if(btnStartRumbleSetup) btnStartRumbleSetup.addEventListener('click',()=>{
     stipulation='rumble';
     if(matchCount<30) matchCount=30;
+    arenaFromRumble=true;
     flowBack='rumbleScreen';
-    goSelect('cpu');
+    showScreen('arenaScreen');
   });
   const ars=$('arenaSelectRumble'); if(ars) ars.addEventListener('change',e=>{ setArena(e.target.value); syncFlowUI(); });
   const rds=$('rumbleDiffSelect'); if(rds) rds.addEventListener('change',e=>{ difficulty=e.target.value; syncFlowUI(); });

@@ -3788,14 +3788,15 @@ function buildEntrantChips(){
   if(!els.multiHud) return;
   const chipList=fighters.map((w,i)=>({w,i})).filter(({w})=>stipulation!=='rumble'||!w.eliminated);
   els.multiHud.innerHTML=chipList.map(({w,i})=>`
-    <div class="rounded-lg px-2 py-1.5 w-[164px] shrink-0" style="background:rgba(0,0,0,.78);border:1px solid rgba(255,255,255,.14)">
+    <div class="rounded-lg px-2 py-1.5 w-[164px] shrink-0" style="background:rgba(0,0,0,.78);border:1px solid rgba(255,255,255,.14);transform:skewX(-7deg)">
       <div class="flex justify-between items-center gap-1">
         <span class="text-[11px] font-black truncate" style="color:${matchType==='tag'?(i%2===0?'#7dd3fc':'#fda4af'):(i===0?'#7dd3fc':i===1?'#fda4af':'#e5e7eb')}">${i+1}. ${w.def.name}</span>
         <span id="chipStatus${i}" class="text-[9px] font-black text-zinc-300 shrink-0"></span>
       </div>
       <div class="h-2.5 rounded-full mt-1 overflow-hidden" style="background:rgba(255,255,255,.12)"><div id="chipHp${i}" class="h-full rounded-full" style="width:100%;background:#22c55e"></div></div>
-      <div class="h-1.5 rounded-full mt-1 overflow-hidden" style="background:rgba(255,255,255,.10)"><div id="chipMom${i}" class="h-full mom" style="width:0%"></div></div>
-    </div>`).join('') + (stipulation==='rumble' ? `<div class="rounded-lg px-2 py-1.5 w-[164px] shrink-0 flex items-center justify-center" style="background:rgba(0,0,0,.78);border:1px solid rgba(255,255,255,.14)"><span id="rumbleSummary" class="text-[9px] font-black text-amber-200">ROYAL RUMBLE</span></div>` : '');
+      <div class="h-1.5 rounded-full mt-0.5 overflow-hidden" style="background:rgba(255,255,255,.10)"><div id="chipStam${i}" class="h-full stam" style="width:100%"></div></div>
+      <div class="h-1.5 rounded-full mt-0.5 overflow-hidden" style="background:rgba(255,255,255,.10)"><div id="chipMom${i}" class="h-full mom" style="width:0%"></div></div>
+    </div>`).join('') + (stipulation==='rumble' ? `<div class="rounded-lg px-2 py-1.5 w-[164px] shrink-0 flex items-center justify-center" style="background:rgba(0,0,0,.78);border:1px solid rgba(255,255,255,.14);transform:skewX(-7deg)"><span id="rumbleSummary" class="text-[9px] font-black text-amber-200">ROYAL RUMBLE</span></div>` : '');
 }
 function introTip(){
   return {
@@ -4333,8 +4334,9 @@ function updateHud(force){
   els.timerEl.style.color = (ironmanSudden||(timeLimit>0&&matchTime<=30&&phase==='playing'))?'#f87171':'#fff';
   if(multi){
     fighters.forEach((w,i)=>{
-      const hp=$('chipHp'+i), mom=$('chipMom'+i), st=$('chipStatus'+i);
+      const hp=$('chipHp'+i), mom=$('chipMom'+i), st=$('chipStatus'+i), stam=$('chipStam'+i);
       if(hp){ hp.style.width=w.health+'%'; hp.style.background=w.eliminated?'#3f3f46':(w.health>50?'#22c55e':w.health>25?'#f59e0b':'#dc2626'); }
+      if(stam){ stam.style.width=w.stamina+'%'; }
       if(mom){ mom.style.width=w.momentum+'%'; mom.classList.toggle('readyPulse',w.momentum>=100); }
       if(st) st.textContent = w.eliminated?'OUT ✖':w.state==='ringside'?'APRON':w.bleeding?'🩸 BLEEDING':(w.state==='down'||w.state==='pinned')?'DOWN':(w.state==='entering'?`#${(w.entryNum||i+1)} IN…`:(stipulation==='ironman'?`FALLS ${w.falls||0}`:(w.momentum>=100?'★ FIN':`#${w.entryNum||i+1}`)));
     });

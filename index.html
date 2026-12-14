@@ -15,8 +15,10 @@
   .bar-shell::after { content:''; position:absolute; inset:0; background:repeating-linear-gradient(90deg, transparent 0 22px, rgba(0,0,0,.38) 22px 24px); pointer-events:none; }
   .commTag { font-family:'Barlow Condensed',Impact,sans-serif; font-style:italic; font-weight:800; font-size:12px; letter-spacing:.08em; color:#fff; padding:3px 10px; height:fit-content; clip-path:polygon(6px 0,100% 0,calc(100% - 6px) 100%,0 100%); text-shadow:0 1px 2px rgba(0,0,0,.6); }
   #commPlay, #commColor { transition:opacity .6s ease; }
+  .allCpuBtn { display:block; margin-left:auto; margin-right:auto; }
   .typeCard, .arenaCard, .stipCard { clip-path: polygon(14px 0, 100% 0, 100% calc(100% - 14px), calc(100% - 14px) 100%, 0 100%, 0 14px); }
-  .screen h2 { border-left:6px solid #dc2626; padding-left:14px; }
+  .screen h2 { text-align:center; }
+  #matchTypeScreen p, #arenaScreen p, #rumbleScreen p { text-align:center; }
   #scene canvas { display:block; }
   .vignette { background: radial-gradient(ellipse at center, transparent 52%, rgba(0,0,0,.55) 100%); }
   .glass { background: rgba(8,10,24,.72); backdrop-filter: blur(10px); border:1px solid rgba(255,255,255,.12); box-shadow: 0 12px 40px rgba(0,0,0,.5); }
@@ -126,13 +128,14 @@
   </div>
 
   <!-- Multi-wrestler entrant bars (3+) -->
-  <div id="multiHud" class="hidden absolute top-[112px] inset-x-2 md:inset-x-4 flex flex-wrap justify-center gap-1.5 pointer-events-none"></div>
+  <div id="multiHud" class="hidden absolute top-[188px] inset-x-2 md:inset-x-4 flex flex-wrap justify-center gap-1.5 pointer-events-none"></div>
 
   <!-- Top-right utility buttons -->
-  <div class="absolute top-[118px] md:top-[130px] right-3 flex gap-1.5 pointer-events-auto">
+  <div class="absolute top-[150px] left-1/2 -translate-x-1/2 flex gap-1.5 pointer-events-auto">
     <button type="button" id="btnCamHud" class="testBtn" title="Cycle camera (C)">📷 Cam</button>
     <button type="button" id="btnMuteHud" class="testBtn" title="Mute (M)">🔊 Sound</button>
     <button type="button" id="btnPauseHud" class="testBtn" title="Pause (Esc / P)">⏸ Pause</button>
+    <button type="button" id="btnTestHud" class="testBtn !bg-amber-500/90 !text-black font-black" title="Toggle Test Lab (`)">🧪 TEST LAB (`)</button>
   </div>
 
   <!-- Bottom-left controls hint -->
@@ -162,7 +165,6 @@
 
   <!-- Test Lab -->
   <div class="absolute bottom-3 right-3 flex flex-col items-end gap-2 pointer-events-none">
-    <button type="button" id="btnTestHud" class="testBtn pointer-events-auto !bg-amber-500/90 !text-black font-black">🧪 TEST LAB (`)</button>
     <div id="testPanel" class="hidden pointer-events-auto glass rounded-xl p-3 w-[272px] max-h-[52vh] overflow-y-auto scrollThin">
       <div class="flex items-center justify-between">
         <div class="font-black text-amber-300 tracking-widest text-xs">TEST LAB</div>
@@ -200,22 +202,22 @@
 
 <!-- ============================== MAIN MENU ============================== -->
 <section id="menuScreen" class="screen menuBg">
-  <div class="text-left max-w-3xl w-full floatUp mx-auto px-2">
+  <div class="text-center max-w-3xl w-full floatUp mx-auto px-2">
     <div class="text-[11px] md:text-xs font-black tracking-[.5em] text-amber-300 mb-1">★ 110 SUPERSTARS · 5 ARENAS · 7 STIPULATIONS ★</div>
     <h1 class="titleGrad font-black leading-[.92]" style="font-size:clamp(44px,8.5vw,104px)">WIDE WORLD<br><span style="font-size:.62em">OF WRESTLING</span></h1>
-    <p class="mt-3 text-zinc-200 text-sm md:text-base max-w-xl">One-on-one test matches with original wrestlers inspired by the archetypes of the all-time greats.<br class="hidden md:block">
+    <p class="mt-3 text-zinc-200 text-sm md:text-base max-w-xl mx-auto">One-on-one test matches with original wrestlers inspired by the archetypes of the all-time greats.<br class="hidden md:block">
       <span class="text-zinc-400 text-xs md:text-sm">Real superstar names with stylised, procedurally-built likenesses — every grappler is modelled in code.</span></p>
-    <div class="mt-5 flex flex-wrap items-center justify-start gap-2">
+    <div class="mt-5 flex flex-wrap items-center justify-center gap-2">
       <span class="statChip text-amber-300">110 WRESTLERS</span>
-      <span class="statChip text-sky-300">7 STIPULATIONS</span>
+      <span class="statChip text-sky-300">9 STIPULATIONS</span>
       <span class="statChip text-fuchsia-300">UP TO 50-MAN RUMBLE</span>
       <span class="statChip text-emerald-300">1V1 · 3-WAY · 4-WAY · 6 · 8</span>
     </div>
-    <div class="mt-5 flex flex-col items-stretch gap-2.5 max-w-sm">
-      <button type="button" id="btnModeCpu" class="btnPrimary rounded-none px-8 py-3 font-black text-xl w-full text-left">▶ EXHIBITION vs CPU</button>
-      <button type="button" id="btnModeRumble" class="btnPrimary rounded-none px-8 py-3 font-black text-xl w-full text-left" style="background:linear-gradient(180deg,#d946ef,#a21caf);border-color:#f0abfc;box-shadow:0 6px 0 #701a75, 0 14px 30px rgba(0,0,0,.5)">👑 ROYAL RUMBLE</button>
-      <button type="button" id="btnMode2p" class="btnGhost rounded-none px-8 py-3 font-black text-lg w-full text-left">2P MULTIPLAYER · LOCAL BETA</button>
-      <button type="button" id="btnModeTrain" class="btnGhost rounded-none px-8 py-3 font-black text-lg w-full text-left">🧪 TRAINING / TEST DUMMY</button>
+    <div class="mt-5 flex flex-col items-stretch gap-2.5 max-w-sm mx-auto">
+      <button type="button" id="btnModeCpu" class="btnPrimary rounded-none px-8 py-3 font-black text-xl w-full text-center">▶ EXHIBITION vs CPU</button>
+      <button type="button" id="btnModeRumble" class="btnPrimary rounded-none px-8 py-3 font-black text-xl w-full text-center" style="background:linear-gradient(180deg,#d946ef,#a21caf);border-color:#f0abfc;box-shadow:0 6px 0 #701a75, 0 14px 30px rgba(0,0,0,.5)">👑 ROYAL RUMBLE</button>
+      <button type="button" id="btnMode2p" class="btnGhost rounded-none px-8 py-3 font-black text-lg w-full text-center">2P MULTIPLAYER · LOCAL BETA</button>
+      <button type="button" id="btnModeTrain" class="btnGhost rounded-none px-8 py-3 font-black text-lg w-full text-center">🧪 TRAINING / TEST DUMMY</button>
     </div>
     <button type="button" class="howBtn mt-3 text-sm font-bold text-sky-300 hover:text-sky-100 underline underline-offset-4">How to play &amp; controls</button>
     <div class="mt-5 max-w-2xl overflow-hidden border border-white/10 bg-black/40 py-1.5" style="mask-image:linear-gradient(90deg,transparent,black 8%,black 92%,transparent);clip-path:polygon(14px 0,100% 0,calc(100% - 14px) 100%,0 100%)">
@@ -330,6 +332,10 @@
         <div style="height:56px;background:linear-gradient(135deg,#2e1065,#d946ef 70%,#22d3ee)"></div>
         <div class="p-3.5"><div class="font-black text-lg leading-tight">NEON PALACE</div><div class="text-xs text-zinc-300 mt-1 leading-snug">Vegas-style neon pillars and purple haze.</div></div>
       </button>
+      <button type="button" class="arenaCard glass rounded-2xl overflow-hidden text-left" data-arena="pirate">
+        <div style="height:56px;background:linear-gradient(180deg,#12295e,#b45a2b)"></div>
+        <div class="p-3.5"><div class="font-black text-lg leading-tight">TREASURE BAY STADIUM 🏴‍☠️</div><div class="text-xs text-zinc-300 mt-1 leading-snug">Really big outdoor bowl with a giant pirate ship stage — modelled on the WrestleMania 37 set. Skull sails, cannons and all.</div></div>
+      </button>
     </div>
     <div class="mt-4 flex flex-wrap items-center justify-center gap-3">
       <button type="button" id="btnArenaBack" class="btnGhost rounded-xl px-6 py-3 font-black">← MATCH TYPE</button>
@@ -359,6 +365,7 @@
             <option value="cowboy">Cowboy Dome</option>
             <option value="sunshine">Sunshine Bowl</option>
             <option value="neon">Neon Palace</option>
+            <option value="pirate">Treasure Bay Stadium (pirate ship)</option>
           </select></label>
         <label class="text-[11px] font-black tracking-widest text-zinc-300 flex items-center justify-between gap-2">CPU DIFFICULTY
           <select id="rumbleDiffSelect">
@@ -396,7 +403,7 @@
 <!-- ============================== SELECT ============================== -->
 <section id="selectScreen" class="screen selBg hidden" style="overflow:hidden">
   <div class="w-full max-w-[1440px] mx-auto h-full flex flex-col py-2 min-h-0">
-    <div class="flex flex-wrap items-end justify-between gap-2">
+    <div class="flex flex-col items-center text-center gap-2">
       <div>
         <h2 class="font-black text-3xl md:text-4xl tracking-wide">CHOOSE YOUR WRESTLER</h2>
         <div id="stepLabel" class="text-amber-300 font-bold text-sm mt-0.5">Players select a fighter to begin.</div>
@@ -891,6 +898,7 @@ const ARENAS=[
   {id:'cowboy', name:'COWBOY DOME', short:'COWBOY DOME', bg:0x070a16, fog:0x0a0d18, fogNear:34, fogFar:95, floorR:78, floorColor:0x0b0e16, crowdR:21, tierStep:2.6, tiers:6, crowdCount:1600, truss:15, hemi:0.55, key:2.8, keyColor:0xfff6e8, led:'★ COWBOY DOME ★', board:true, roof:true},
   {id:'sunshine', name:'SUNSHINE BOWL', short:'SUNSHINE BOWL', bg:0x9fc3e8, fog:0xd9b48a, fogNear:30, fogFar:100, floorR:62, floorColor:0x24402c, crowdR:11.5, tierStep:1.6, tiers:4, crowdCount:550, truss:12, hemi:1.1, key:3.0, keyColor:0xffd9a0, led:'★ SUNSHINE BOWL ★', sky:true, flood:true},
   {id:'neon', name:'NEON PALACE', short:'NEON PALACE', bg:0x10041f, fog:0x18052e, fogNear:24, fogFar:62, floorR:48, floorColor:0x12071f, crowdR:13, tierStep:1.8, tiers:5, crowdCount:850, truss:10.5, hemi:0.5, key:2.2, keyColor:0xffd6f5, led:'★ NEON PALACE ★', neon:true},
+  {id:'pirate', name:'TREASURE BAY STADIUM', short:'TREASURE BAY', bg:0x0d1526, fog:0x1c2233, fogNear:32, fogFar:115, floorR:85, floorColor:0x3a2c20, crowdR:24, tierStep:2.8, tiers:7, crowdCount:2000, truss:17, hemi:0.85, key:2.7, keyColor:0xffd9a0, led:'★ TREASURE BAY ★', sky:true, skyNight:true, flood:true, pirate:true},
 ];
 let currentArenaId='legends', arenaGroup=null;
 function arenaDef(){ return ARENAS.find(a=>a.id===currentArenaId)||ARENAS[0]; }
@@ -1131,8 +1139,107 @@ function makeFloodHead(){
   lens.position.z=0.17; g.add(lens);
   return g;
 }
+function buildPirateStage(def){
+  const g=new THREE.Group();
+  const wood=std(0x6b4423,0.85), woodDark=std(0x4a2f18,0.9), woodLight=std(0x8a5a34,0.8);
+  const goldMat=new THREE.MeshStandardMaterial({color:0xfacc15,metalness:0.85,roughness:0.3,envMapIntensity:0.9});
+  const ironMat=std(0x23272e,0.45,0.7);
+  // Deck platform (same footprint/ramp geometry as the standard stage)
+  const plat=new THREE.Mesh(new THREE.BoxGeometry(11,1.25,4.8), wood);
+  plat.position.set(0,0.625,-13.9); plat.castShadow=true; plat.receiveShadow=true; g.add(plat);
+  const trim=new THREE.Mesh(new THREE.BoxGeometry(10.6,0.16,0.1), goldMat);
+  trim.position.set(0,1.28,-11.55); g.add(trim);
+  const rampAngle=Math.atan2(1.2,3.8);
+  const ramp=new THREE.Mesh(new THREE.BoxGeometry(3.6,0.16,4.1), woodDark);
+  ramp.position.set(0,0.66,-9.6); ramp.rotation.x=rampAngle; ramp.receiveShadow=true; ramp.castShadow=true; g.add(ramp);
+  [-1,1].forEach(s=>{
+    const rail=new THREE.Mesh(new THREE.BoxGeometry(0.12,0.12,4.1), new THREE.MeshBasicMaterial({color:0xf59e0b}));
+    rail.position.set(s*1.72,0.84,-9.6); rail.rotation.x=rampAngle; g.add(rail);
+    for(let i=0;i<3;i++){ const st=new THREE.Mesh(new THREE.BoxGeometry(1.1,0.22,0.7), woodDark); st.position.set(s*5.9,0.28+i*0.34,-11.9+i*0.55); g.add(st); }
+  });
+  // Ship hull behind the deck
+  const hull=new THREE.Mesh(new THREE.BoxGeometry(15,3.4,4.2), woodDark);
+  hull.position.set(0,2.4,-17.6); hull.castShadow=true; g.add(hull);
+  [-7.9,7.9].forEach((x,i)=>{
+    const bow=new THREE.Mesh(new THREE.BoxGeometry(3.2,3.0,3.6), woodDark);
+    bow.position.set(x,2.2,-17.2); bow.rotation.y=(i===0?1:-1)*0.55; bow.castShadow=true; g.add(bow);
+  });
+  [1.6,2.6,3.6].forEach((y,i)=>{
+    const plank=new THREE.Mesh(new THREE.BoxGeometry(15.2,0.3,0.1), i%2?wood:woodLight);
+    plank.position.set(0,y,-15.45); g.add(plank);
+  });
+  const stern=new THREE.Mesh(new THREE.BoxGeometry(7.5,2.3,2.2), wood);
+  stern.position.set(0,5.1,-18.7); stern.castShadow=true; g.add(stern);
+  const railTop=new THREE.Mesh(new THREE.BoxGeometry(13.5,0.18,0.18), woodLight);
+  railTop.position.set(0,4.2,-15.5); g.add(railTop);
+  const lanternMat=new THREE.MeshBasicMaterial({color:0xffb84d});
+  for(let i=0;i<5;i++){ const lan=new THREE.Mesh(new THREE.SphereGeometry(0.15,10,8), lanternMat); lan.position.set(-6+i*3,4.45,-15.5); g.add(lan); }
+  // Name screen on the hull front
+  const nameTex=makeCanvas(1024,180,(gg,w,h)=>{
+    gg.fillStyle='#120a04'; gg.fillRect(0,0,w,h);
+    gg.textAlign='center'; gg.shadowColor='#f59e0b'; gg.shadowBlur=20; gg.fillStyle='#fbbf24';
+    gg.font='900 76px Arial'; gg.fillText(def.name,w/2,88);
+    gg.shadowColor='#38bdf8'; gg.fillStyle='#7dd3fc'; gg.font='900 38px Arial';
+    gg.fillText('★ WIDE WORLD OF WRESTLING ★',w/2,148);
+  });
+  const nameScreen=new THREE.Mesh(new THREE.PlaneGeometry(11,1.9), new THREE.MeshBasicMaterial({map:nameTex}));
+  nameScreen.position.set(0,3.05,-15.32); g.add(nameScreen);
+  // Cannons along the deck edge
+  [-6,-2,2,6].forEach(x=>{
+    const barrel=new THREE.Mesh(new THREE.CylinderGeometry(0.11,0.15,1.15,12), ironMat);
+    barrel.rotation.x=Math.PI/2; barrel.position.set(x,3.35,-15.05); barrel.castShadow=true; g.add(barrel);
+    const base=new THREE.Mesh(new THREE.BoxGeometry(0.5,0.5,0.7), wood);
+    base.position.set(x,3.0,-15.5); g.add(base);
+  });
+  // Mast, yards, crow's nest
+  const mast=new THREE.Mesh(new THREE.CylinderGeometry(0.16,0.24,10.5,12), woodDark);
+  mast.position.set(0,8.2,-18.2); mast.castShadow=true; g.add(mast);
+  const nest=new THREE.Mesh(new THREE.CylinderGeometry(0.78,0.55,0.6,14), wood);
+  nest.position.set(0,11.6,-18.2); g.add(nest);
+  [[7.5,10.8],[5.6,8.6]].forEach(([len,y])=>{
+    const yard=new THREE.Mesh(new THREE.BoxGeometry(len,0.14,0.14), woodDark);
+    yard.position.set(0,y,-18.2); g.add(yard);
+  });
+  // Skull-and-crossbones sail texture
+  const skullTex=makeCanvas(512,512,(gg,w,h)=>{
+    gg.fillStyle='#e8dcc0'; gg.fillRect(0,0,w,h);
+    gg.strokeStyle='#33241a'; gg.lineWidth=16; gg.lineCap='round';
+    [-0.6,0.6].forEach(a=>{
+      gg.save(); gg.translate(w/2,h/2+40); gg.rotate(a);
+      gg.beginPath(); gg.moveTo(-150,0); gg.lineTo(150,0); gg.stroke(); gg.restore();
+    });
+    gg.fillStyle='#1c1917';
+    gg.beginPath(); gg.arc(w/2,215,95,0,Math.PI*2); gg.fill();
+    gg.fillRect(w/2-52,265,104,72);
+    gg.fillStyle='#e8dcc0';
+    gg.beginPath(); gg.arc(w/2-38,205,24,0,Math.PI*2); gg.fill();
+    gg.beginPath(); gg.arc(w/2+38,205,24,0,Math.PI*2); gg.fill();
+    gg.beginPath(); gg.moveTo(w/2,235); gg.lineTo(w/2-13,262); gg.lineTo(w/2+13,262); gg.closePath(); gg.fill();
+    gg.fillRect(w/2-34,300,12,30); gg.fillRect(w/2-8,305,12,30); gg.fillRect(w/2+18,300,12,30);
+  });
+  const sail=new THREE.Mesh(new THREE.BoxGeometry(6.8,3.4,0.08), new THREE.MeshStandardMaterial({map:skullTex,roughness:0.9,envMapIntensity:0.25,side:THREE.DoubleSide}));
+  sail.position.set(0,9.0,-18.05); sail.rotation.x=-0.05; sail.castShadow=true; g.add(sail);
+  const topSail=new THREE.Mesh(new THREE.BoxGeometry(4.6,2.1,0.08), std(0xe8dcc0,0.9));
+  topSail.position.set(0,12.0,-18.12); g.add(topSail);
+  // Pirate flag on a pivot (swayed in the animate loop)
+  pirateFlag=new THREE.Group(); pirateFlag.position.set(0,13.3,-18.2);
+  const flagMesh=new THREE.Mesh(new THREE.PlaneGeometry(1.7,1.0), new THREE.MeshBasicMaterial({map:skullTex,side:THREE.DoubleSide}));
+  flagMesh.position.x=0.88; pirateFlag.add(flagMesh);
+  g.add(pirateFlag);
+  // Deck props: barrels + gold piles at the stage front corners
+  [-4.8,4.8].forEach(x=>{
+    const barrel=new THREE.Mesh(new THREE.CylinderGeometry(0.32,0.38,0.85,14), wood);
+    barrel.position.set(x,1.68,-12.4); barrel.castShadow=true; g.add(barrel);
+  });
+  [-3.6,3.6].forEach(x=>{
+    const pile=new THREE.Mesh(new THREE.SphereGeometry(0.42,14,10), goldMat);
+    pile.position.set(x,1.32,-12.2); pile.scale.set(1,0.4,1); g.add(pile);
+  });
+  arenaGroup.add(g);
+  return g;
+}
 function buildArenaExtras(def){
-  buildStage(def);
+  if(def.pirate) buildPirateStage(def); else buildStage(def);
   if(def.dome){
     const dome=new THREE.Mesh(new THREE.SphereGeometry(30,36,18,0,Math.PI*2,0,1.25), new THREE.MeshStandardMaterial({color:0x2a1a0f,roughness:1,side:THREE.BackSide,envMapIntensity:0.15}));
     dome.position.y=-3; arenaGroup.add(dome);
@@ -1164,7 +1271,8 @@ function buildArenaExtras(def){
   if(def.sky){
     const skyTex=makeCanvas(64,512,(gg,w,h)=>{
       const gr=gg.createLinearGradient(0,0,0,h);
-      gr.addColorStop(0,'#1d4e89'); gr.addColorStop(0.55,'#7db3e8'); gr.addColorStop(0.78,'#f6ad55'); gr.addColorStop(1,'#8a5a33');
+      if(def.skyNight){ gr.addColorStop(0,'#04061c'); gr.addColorStop(0.5,'#12295e'); gr.addColorStop(0.78,'#b45a2b'); gr.addColorStop(1,'#2a1a12'); }
+      else { gr.addColorStop(0,'#1d4e89'); gr.addColorStop(0.55,'#7db3e8'); gr.addColorStop(0.78,'#f6ad55'); gr.addColorStop(1,'#8a5a33'); }
       gg.fillStyle=gr; gg.fillRect(0,0,w,h);
     });
     const sky=new THREE.Mesh(new THREE.SphereGeometry(85,32,18), new THREE.MeshBasicMaterial({map:skyTex,side:THREE.BackSide,fog:false}));
@@ -1712,7 +1820,7 @@ let timeLimit=180, meterSpeed=1;
 let matchCount=2, stipulation='standard';
 let matchType='ffa', teamSize=1, flowBack='menuScreen', matchCategory='singles', allCpu=false, tagMode='standard';
 const LADDER_POS={x:0.8,z:-0.4};
-let ladderGroup=null, titleMesh=null, tables=[];
+let ladderGroup=null, titleMesh=null, tables=[], pirateFlag=null;
 let rumbleEntryInterval=5, rumbleMaxActive=10;
 let entrants=[0,5];
 let lmsState=null, ironmanSudden=false, rumbleState=null;
@@ -4031,7 +4139,7 @@ function runSelfTests(){
   const t=(name,fn)=>{ let ok=false; try{ ok=!!fn(); }catch(e){ ok=false; } out.push({name,ok}); };
   t('Roster expanded to 110 generic wrestlers', ()=>ROSTER.length===110);
   t('Seven stipulations registered', ()=>['standard','battle','rumble','lms','nodq','cage','ironman'].every(s=>!!STIP_LABELS[s]&&!!STIP_DESC[s]));
-  t('Five arenas + stage builder registered', ()=>ARENAS.length===5&&typeof buildStage==='function'&&typeof setArena==='function');
+  t('Six arenas + stage builders registered', ()=>ARENAS.length===6&&typeof buildStage==='function'&&typeof buildPirateStage==='function'&&typeof setArena==='function');
   t('All-CPU demo option available', ()=>typeof allCpu==='boolean'&&typeof padState==='function');
   t('Entrance path heights sane (ring/stage/ramp/floor)', ()=>floorHeightAt(0,0)===RING_Y&&floorHeightAt(0,-13.9)===1.25&&floorHeightAt(0,-9.6)>0.5&&floorHeightAt(0,-20)===0);
   t('Rumble sizes build 30/40/50 unique entrants', ()=>{ const mc=matchCount, en=[...entrants]; const ok=[30,40,50].every(n=>{ matchCount=n; const e=buildEntrantsRandom(); return e.length===n&&new Set(e).size===n; }); matchCount=mc; entrants=en; return ok; });
@@ -4326,6 +4434,7 @@ function init(){
       fighters.forEach(w=>poseFighter(w,frameDt));
       updateRef(frameDt);
       if(titleMesh&&titleMesh.visible) titleMesh.rotation.z=Math.sin(visualTime*1.3)*0.09;
+      if(pirateFlag) pirateFlag.rotation.y=Math.sin(visualTime*1.7)*0.18;
       updateParticles(frameDt);
       if(crowdFlashMat) crowdFlashMat.opacity = Math.random()<0.045? rand(0.5,1): crowdFlashMat.opacity*0.82;
       updateCamera(rawDt);

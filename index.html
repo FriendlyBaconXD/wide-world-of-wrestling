@@ -21,7 +21,7 @@
   #matchTypeScreen p, #arenaScreen p, #rumbleScreen p { text-align:center; }
   #scene canvas { display:block; }
   .vignette { background: radial-gradient(ellipse at center, transparent 52%, rgba(0,0,0,.55) 100%); }
-  .glass { background: rgba(8,10,24,.72); backdrop-filter: blur(10px); border:1px solid rgba(255,255,255,.12); box-shadow: 0 12px 40px rgba(0,0,0,.5); }
+  .glass { background: linear-gradient(165deg, rgba(20,22,34,.92), rgba(8,9,16,.88)); backdrop-filter: blur(10px); border:1px solid rgba(255,255,255,.16); box-shadow: inset 0 1px 0 rgba(255,255,255,.08), 0 12px 40px rgba(0,0,0,.55); }
   .bar-shell { background: rgba(255,255,255,.10); border:1px solid rgba(255,255,255,.18); overflow:hidden; position:relative; }
   .bar-fill { height:100%; transition: width .18s ease-out, background-color .3s; }
   .hp-p1 { background: linear-gradient(90deg,#22c55e,#86efac); }
@@ -66,7 +66,13 @@
   .scrollThin::-webkit-scrollbar { width:6px } .scrollThin::-webkit-scrollbar-thumb { background:rgba(255,255,255,.25); border-radius:3px }
   input[type=range] { accent-color:#f59e0b; }
   input[type=checkbox] { accent-color:#f59e0b; width:15px; height:15px; }
-  .testBtn { font-size:11px; padding:5px 7px; border-radius:7px; background:rgba(255,255,255,.08); border:1px solid rgba(255,255,255,.18); }
+  .testBtn { font-size:12px; font-weight:700; padding:6px 12px; min-height:32px; border-radius:7px; background:rgba(255,255,255,.08); border:1px solid rgba(255,255,255,.2); display:inline-flex; align-items:center; justify-content:center; text-align:center; line-height:1.15; }
+  .bar-shell { box-shadow: inset 0 1px 3px rgba(0,0,0,.65), 0 1px 0 rgba(255,255,255,.08); }
+  #commPlayText, #commColorText { font-size:14px; line-height:1.3; min-height:26px; min-width:0; display:flex; align-items:center; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  #prompt { min-width:min(440px,82vw); text-align:center; }
+  #ticker { display:flex; align-items:center; justify-content:flex-start; min-height:26px; }
+  .testHead { font-family:'Barlow Condensed',Impact,sans-serif; font-style:italic; font-size:12px; font-weight:800; letter-spacing:.18em; color:#fbbf24; border-bottom:1px solid rgba(255,255,255,.14); padding-bottom:3px; margin:12px 0 7px; }
+  #testState { background:rgba(0,0,0,.38); border:1px solid rgba(255,255,255,.1); border-radius:8px; padding:7px 9px; font-size:11px !important; line-height:1.55 !important; }
   .testBtn:hover { background:rgba(255,255,255,.18); }
   @keyframes floatUp { 0%{opacity:0; transform:translateY(16px)} 100%{opacity:1; transform:translateY(0)} }
   .floatUp { animation: floatUp .5s ease-out both; }
@@ -96,7 +102,7 @@
         </div>
         <div id="p1Ready" class="hidden text-fuchsia-300 font-black text-xs md:text-sm readyText">★ FINISHER READY [U] ★</div>
       </div>
-      <div class="bar-shell h-4 md:h-5 rounded-md mt-1 -skew-x-6"><div id="p1Health" class="bar-fill hp-p1" style="width:100%"></div></div>
+      <div class="flex items-center gap-2 mt-1"><div class="bar-shell flex-1 h-4 md:h-5 rounded-md -skew-x-6"><div id="p1Health" class="bar-fill hp-p1" style="width:100%"></div></div><span id="p1HpNum" class="text-sm font-black tabular-nums w-9 text-right text-emerald-300">100</span></div>
       <div class="bar-shell h-2 rounded mt-1 -skew-x-6"><div id="p1Stam" class="bar-fill stam" style="width:100%"></div></div>
       <div class="bar-shell h-2.5 rounded mt-1 -skew-x-6"><div id="p1Mom" class="bar-fill mom" style="width:0%"></div></div>
     </div>
@@ -109,7 +115,7 @@
         </div>
         <div id="p2Ready" class="hidden text-fuchsia-300 font-black text-xs md:text-sm readyText">★ FINISHER READY ★</div>
       </div>
-      <div class="bar-shell h-4 md:h-5 rounded-md mt-1 skew-x-6"><div id="p2Health" class="bar-fill hp-p2 ml-auto" style="width:100%"></div></div>
+      <div class="flex items-center gap-2 mt-1"><span id="p2HpNum" class="text-sm font-black tabular-nums w-9 text-left text-emerald-300">100</span><div class="bar-shell flex-1 h-4 md:h-5 rounded-md skew-x-6"><div id="p2Health" class="bar-fill hp-p2 ml-auto" style="width:100%"></div></div></div>
       <div class="bar-shell h-2 rounded mt-1 skew-x-6"><div id="p2Stam" class="bar-fill stam ml-auto" style="width:100%"></div></div>
       <div class="bar-shell h-2.5 rounded mt-1 skew-x-6"><div id="p2Mom" class="bar-fill mom ml-auto" style="width:0%"></div></div>
     </div>
@@ -119,32 +125,32 @@
   <div id="multiHud" class="hidden absolute top-[188px] inset-x-2 md:inset-x-4 flex flex-wrap justify-center gap-1.5 pointer-events-none"></div>
 
   <!-- Bottom-centre match info stack -->
-  <div class="absolute bottom-3 left-1/2 -translate-x-1/2 w-[min(680px,94vw)] pointer-events-none flex flex-col items-center gap-1.5" style="z-index:31">
-    <div class="flex items-center gap-2.5">
-      <div class="glass rounded-xl px-3 py-1 text-center min-w-[92px]">
+  <div class="absolute bottom-3 left-1/2 -translate-x-1/2 w-[min(920px,96vw)] pointer-events-none flex flex-col items-stretch gap-1.5 rounded-xl px-4 py-2" style="z-index:31;background:#000000;border:1px solid rgba(255,255,255,.18);box-shadow:0 12px 36px rgba(0,0,0,.75)">
+    <div class="flex items-center gap-3 w-full">
+      <div class="rounded-lg px-2.5 py-0.5 text-center shrink-0 bg-white/10 border border-white/15">
         <div id="timerEl" class="font-black text-2xl md:text-3xl leading-none tabular-nums">3:00</div>
-        <div class="text-[9px] tracking-[.25em] text-zinc-300 font-bold mt-0.5">PIN · KO · TIME</div>
+        <div class="text-[8px] tracking-[.25em] text-zinc-300 font-bold">PIN · KO · TIME</div>
       </div>
-      <div class="text-left leading-tight">
-        <div id="modeLabel" class="text-[11px] font-extrabold tracking-widest text-amber-300">EXHIBITION 1V1</div>
-        <div id="diffLabel" class="text-[11px] tracking-widest text-zinc-300">NORMAL CPU</div>
+      <div class="text-left leading-tight shrink-0">
+        <div id="modeLabel" class="text-[11px] font-extrabold tracking-widest text-amber-300 whitespace-nowrap">EXHIBITION 1V1</div>
+        <div id="diffLabel" class="text-[11px] tracking-widest text-zinc-300 whitespace-nowrap">NORMAL CPU</div>
       </div>
+      <div class="flex gap-1.5 pointer-events-auto shrink-0">
+        <button type="button" id="btnCamHud" class="testBtn" title="Cycle camera (C)">📷 Cam</button>
+        <button type="button" id="btnMuteHud" class="testBtn" title="Mute (M)">🔊 Sound</button>
+        <button type="button" id="btnPauseHud" class="testBtn" title="Pause (Esc / P)">⏸ Pause</button>
+        <button type="button" id="btnTestHud" class="testBtn !bg-amber-500/90 !text-black font-black" title="Toggle Test Lab (`)">🧪 TEST LAB (`)</button>
+      </div>
+      <div id="ticker" class="flex-1 min-w-0 text-[11px] md:text-xs font-bold text-amber-200 bg-white/5 rounded-full px-3 py-1 opacity-0 transition-opacity duration-300 whitespace-nowrap overflow-hidden text-ellipsis text-left"></div>
     </div>
-    <div class="flex gap-1.5 pointer-events-auto">
-      <button type="button" id="btnCamHud" class="testBtn" title="Cycle camera (C)">📷 Cam</button>
-      <button type="button" id="btnMuteHud" class="testBtn" title="Mute (M)">🔊 Sound</button>
-      <button type="button" id="btnPauseHud" class="testBtn" title="Pause (Esc / P)">⏸ Pause</button>
-      <button type="button" id="btnTestHud" class="testBtn !bg-amber-500/90 !text-black font-black" title="Toggle Test Lab (`)">🧪 TEST LAB (`)</button>
-    </div>
-    <div id="ticker" class="text-[11px] md:text-xs font-bold text-amber-200 bg-black/50 rounded-full px-3 py-1 opacity-0 transition-opacity duration-300 whitespace-nowrap max-w-[92%] overflow-hidden text-ellipsis"></div>
 
   <!-- Commentary booth -->
-  <div class="w-full pointer-events-none flex flex-col gap-1">
-    <div id="commPlay" class="hidden items-start gap-2">
+  <div class="w-full pointer-events-none flex flex-row gap-2">
+    <div id="commPlay" class="hidden items-start gap-2 flex-1 min-w-0">
       <span class="commTag" style="background:linear-gradient(180deg,#ef4444,#991b1b)">COLE</span>
       <div id="commPlayText" class="glass rounded-r-xl rounded-bl-xl px-3 py-1.5 text-sm font-semibold flex-1 leading-snug"></div>
     </div>
-    <div id="commColor" class="hidden items-start gap-2 flex-row-reverse">
+    <div id="commColor" class="hidden items-start gap-2 flex-row-reverse flex-1 min-w-0">
       <span class="commTag" style="background:linear-gradient(180deg,#3b82f6,#1d4ed8)">GRAVES</span>
       <div id="commColorText" class="glass rounded-l-xl rounded-br-xl px-3 py-1.5 text-sm font-semibold flex-1 leading-snug text-right"></div>
     </div>
@@ -158,13 +164,14 @@
 
   <!-- Test Lab -->
   <div class="absolute bottom-3 right-3 flex flex-col items-end gap-2 pointer-events-none">
-    <div id="testPanel" class="hidden pointer-events-auto glass rounded-xl p-3 w-[272px] max-h-[52vh] overflow-y-auto scrollThin">
+    <div id="testPanel" class="hidden pointer-events-auto glass rounded-xl p-3.5 w-[324px] max-w-[92vw] max-h-[62vh] overflow-y-auto scrollThin">
       <div class="flex items-center justify-between">
         <div class="font-black text-amber-300 tracking-widest text-xs">TEST LAB</div>
         <div id="testFps" class="text-[10px] text-zinc-300 tabular-nums">— FPS</div>
       </div>
       <div id="testState" class="mt-1 text-[10px] leading-4 text-zinc-300 font-mono whitespace-pre-wrap">P1: —&#10;P2: —</div>
-      <div class="grid grid-cols-2 gap-1.5 mt-2">
+      <div class="testHead">MATCH CONTROL</div>
+      <div class="grid grid-cols-2 gap-1.5">
         <button type="button" id="btnFillP1" class="testBtn">Fill P1 momentum</button>
         <button type="button" id="btnFillBoth" class="testBtn">Fill both finishers</button>
         <button type="button" id="btnHurtOpp" class="testBtn">Damage P2 −25</button>
@@ -173,10 +180,12 @@
         <button type="button" id="btnSwapSides" class="testBtn">Swap sides</button>
         <button type="button" id="btnNextEntrant" class="testBtn col-span-2 !bg-fuchsia-600/70 font-bold">Force next Rumble entrant ▶</button>
       </div>
-      <label class="flex items-center gap-2 mt-2.5 text-xs cursor-pointer"><input type="checkbox" id="chkForceDummy"> Force P2 = training dummy</label>
+      <div class="testHead">DISPLAY &amp; RULES</div>
+      <label class="flex items-center gap-2 mt-1 text-xs cursor-pointer"><input type="checkbox" id="chkForceDummy"> Force P2 = training dummy</label>
       <label class="flex items-center gap-2 mt-1.5 text-xs cursor-pointer"><input type="checkbox" id="chkRanges"> Show attack ranges</label>
       <label class="flex items-center gap-2 mt-1.5 text-xs cursor-pointer"><input type="checkbox" id="chkCommVoice"> Commentary voice (browser TTS)</label>
-      <div class="mt-2 text-xs flex items-center justify-between"><span>Slow-motion</span><span id="slowmoVal" class="font-mono text-amber-200">1.00×</span></div>
+      <div class="testHead">TIMING &amp; SELF-TESTS</div>
+      <div class="text-xs flex items-center justify-between"><span>Slow-motion</span><span id="slowmoVal" class="font-mono text-amber-200">1.00×</span></div>
       <input id="slowmoRange" type="range" min="0.25" max="1.5" step="0.25" value="1" class="w-full">
       <button type="button" id="btnSelfTest" class="testBtn w-full mt-2 !bg-sky-600/80 font-bold">Run code self-tests</button>
       <ul id="selfTestOut" class="mt-1.5 text-[10px] leading-4 font-mono text-zinc-300"></ul>
@@ -287,6 +296,9 @@
         <button type="button" class="stipCard glass rounded-xl p-3 text-left" data-stip="ironman"><div class="font-black">IRON MAN</div><div class="text-[10px] text-zinc-400 mt-0.5">Most falls wins</div></button>
         <button type="button" class="stipCard glass rounded-xl p-3 text-left" data-stip="ladder"><div class="font-black">🪜 LADDER MATCH</div><div class="text-[10px] text-zinc-400 mt-0.5">Climb &amp; grab the title</div></button>
         <button type="button" class="stipCard glass rounded-xl p-3 text-left" data-stip="tlc"><div class="font-black">🪑 TLC</div><div class="text-[10px] text-zinc-400 mt-0.5">Tables · Ladders · Chairs</div></button>
+        <button type="button" class="stipCard glass rounded-xl p-3 text-left" data-stip="tables"><div class="font-black">TABLES MATCH</div><div class="text-[10px] text-zinc-400 mt-0.5">Win through a table</div></button>
+        <button type="button" class="stipCard glass rounded-xl p-3 text-left" data-stip="firstblood"><div class="font-black">🩸 FIRST BLOOD</div><div class="text-[10px] text-zinc-400 mt-0.5">First to bleed loses</div></button>
+        <button type="button" class="stipCard glass rounded-xl p-3 text-left" data-stip="extreme"><div class="font-black">💥 EXTREME RULES</div><div class="text-[10px] text-zinc-400 mt-0.5">Plunder everywhere, pins count</div></button>
       </div>
       <div id="stipDesc" class="mt-2 text-sm text-amber-100/90 font-semibold">Standard rules: first pinfall or KO wins.</div>
       <button type="button" class="allCpuBtn btnGhost rounded-xl px-5 py-2.5 font-black text-sm mt-3">🤖 ALL-CPU MATCH — watch the wrestlers fight (no human controls)</button>
@@ -801,7 +813,7 @@ const els = {};
  'timerEl','modeLabel','diffLabel','ticker','prompt','announce','pinCount','splash','splashTitle','splashSub',
  'menuScreen','selectScreen','howScreen','pauseScreen','endScreen','rosterGrid','stepLabel','previewP1','previewP2','modeSelectLabel',
  'timeSelect','meterSelect','endTitle','endSub','endMethod','endStats','testPanel','testFps','testState','slowmoRange','slowmoVal','selfTestOut',
- 'p2Panel','multiHud','entrantsLine','stipSelect','stipDesc','rosterSearch','rosterCount','rosterSort','arenaSelect','padStatus','commPlay','commColor','commPlayText','commColorText']
+ 'p2Panel','multiHud','entrantsLine','stipSelect','stipDesc','rosterSearch','rosterCount','rosterSort','arenaSelect','padStatus','commPlay','commColor','commPlayText','commColorText','p1HpNum','p2HpNum']
  .forEach(id=>els[id]=$(id));
 
 /* ---------------- Audio (synth, no assets) ---------------- */
@@ -1624,6 +1636,8 @@ function buildWeapons(){
     {type:'chair', label:'steel chair', make:buildChairMesh, x:-4.6, z:-4.6},
     {type:'stick', label:'kendo stick', make:buildStickMesh, x:4.6, z:-4.4},
     {type:'chair', label:'steel chair', make:buildChairMesh, x:4.6, z:4.6},
+    {type:'chair', label:'steel chair', make:buildChairMesh, x:-4.6, z:4.6},
+    {type:'stick', label:'kendo stick', make:buildStickMesh, x:0, z:-4.8},
   ];
   defs.forEach(d=>{
     const mesh=d.make(); mesh.visible=false; scene.add(mesh);
@@ -1634,7 +1648,7 @@ function setupWeapons(){
   weapons.forEach(wp=>{
     wp.holder=null;
     const {x,z}=wp.spawn;
-    wp.mesh.visible = (stipulation==='nodq'||stipulation==='tlc');
+    wp.mesh.visible = (weaponsAllowed()||stipulation==='tlc');
     if(wp.type==='chair'){
       wp.mesh.position.set(x,RING_Y+1.02,z);
       wp.mesh.rotation.set(0,Math.atan2(-x,-z)+Math.PI,0);
@@ -2093,12 +2107,12 @@ let timeLimit=180, meterSpeed=1;
 let matchCount=2, stipulation='standard';
 let matchType='ffa', teamSize=1, flowBack='menuScreen', matchCategory='singles', allCpu=false, tagMode='standard';
 const LADDER_POS={x:0.8,z:-0.4};
-let ladderGroup=null, titleMesh=null, tables=[], pirateFlag=null;
+let ladderGroup=null, titleMesh=null, tables=[], pirateFlag=null, ladderMesh=null;
 let rumbleEntryInterval=5, rumbleMaxActive=10;
 let entrants=[0,5];
 let lmsState=null, ironmanSudden=false, rumbleState=null;
 let cageGroup=null, weapons=[];
-const STIP_LABELS={standard:'STANDARD', battle:'BATTLE ROYALE', rumble:'ROYAL RUMBLE', lms:'LAST MAN STANDING', nodq:'NO DQ · WEAPONS', cage:'STEEL CAGE', ironman:'IRON MAN', ladder:'LADDER MATCH', tlc:'TLC'};
+const STIP_LABELS={standard:'STANDARD', battle:'BATTLE ROYALE', rumble:'ROYAL RUMBLE', lms:'LAST MAN STANDING', nodq:'NO DQ · WEAPONS', cage:'STEEL CAGE', ironman:'IRON MAN', ladder:'LADDER MATCH', tlc:'TLC', tables:'TABLES MATCH', firstblood:'FIRST BLOOD', extreme:'EXTREME RULES'};
 const STIP_DESC={
   standard:'Standard rules: first pinfall or KO wins — at any match size.',
   battle:'Battle Royale: grapple or blast rivals over the top rope near the ropes to eliminate them. Last wrestler standing wins. Pins do not count!',
@@ -2109,6 +2123,9 @@ const STIP_DESC={
   ironman:'Iron Man: pins and KOs score a FALL instead of ending the match. Most falls when time expires wins — tied? Next fall wins (sudden death).',
   ladder:'Ladder Match: no pins — climb the ladder at ringside centre and grab the title hanging above it (L to climb, then grab at the top).',
   tlc:'TLC (Tables, Ladders & Chairs): ladder title-grab rules plus breakable tables in the corners and No DQ weapons. Grapple rivals through tables!',
+  tables:'Tables Match: the only way to win is to put your opponent through a table — grapple them into one of the corner tables to shatter it.',
+  firstblood:'First Blood: weapons, slams and finishers can draw blood. The first wrestler to bleed loses the match on the spot.',
+  extreme:'Extreme Rules: pins and KOs count, but the ring is full of plunder — extra chairs and sticks that never get taken away, plus breakable tables.',
 };
 function buildEntrantsRandom(){
   const pool=ROSTER.map((_,i)=>i).filter(i=>i!==selected[0]&&i!==selected[1]);
@@ -2127,7 +2144,8 @@ function validateEntrants(){
   }
   return entrants;
 }
-function stipAllowsPin(){ return !['battle','lms','rumble','ladder','tlc'].includes(stipulation); }
+function stipAllowsPin(){ return !['battle','lms','rumble','ladder','tlc','tables','firstblood'].includes(stipulation); }
+function weaponsAllowed(){ return ['nodq','tlc','tables','extreme'].includes(stipulation); }
 function isOverTopMode(){ return stipulation==='battle'||stipulation==='rumble'; }
 function isLadderMode(){ return stipulation==='ladder'||stipulation==='tlc'; }
 function nearWallPos(x,z,margin){ return (BOUND-Math.max(Math.abs(x),Math.abs(z)))<margin; }
@@ -2288,7 +2306,7 @@ function aiIntent(w){
     }
   }
   // No DQ: go grab a nearby weapon when not busy with a downed rival
-  if(stipulation==='nodq'&&!w.weapon){
+  if(weaponsAllowed()&&!w.weapon){
     const wp=nearestFreeWeapon(w,3.4);
     if(wp){
       const wd=Math.hypot(wp.mesh.position.x-w.group.position.x, wp.mesh.position.z-w.group.position.z);
@@ -2414,6 +2432,8 @@ const COMM_LINES={
   lmsWin:["It's done! {a} is the last man standing!","Ten! {a} wins by last man standing!"],
   ironWin:["{a} wins the Iron Man match on falls! Incredible endurance!","Time expires — {a} takes it in the Iron Man match!"],
   timeEnd:["Time expires — it goes to the judges' scorecards...","The bell sounds — what a battle this was!"],
+  firstBlood:["FIRST BLOOD! {v} is bleeding — {a} takes the win!","Blood drawn! {v} is busted open — that's the match!"],
+  tableWin:["THROUGH THE TABLE! {a} wins the Tables match!","{a} puts {v} through the table — match over!"],
   banter:["This capacity crowd is on its feet tonight!","You can feel the electricity in this building!","What a night of action we have had so far!","The atmosphere here is absolutely electric!"],
 };
 const COMM_COLOR={
@@ -2434,6 +2454,8 @@ const COMM_COLOR={
   entrantIn:["The numbers game changes everything.","Fresh legs, bad intentions."],
   finisherReady:["When momentum is full, danger is everywhere.","You can feel a big move coming."],
   grapple:["Old school. I love it."],
+  firstBlood:["Somebody get a medic! ...Oh wait, that's the finish."],
+  tableWin:["Through the furniture and into the record books!"],
   banter:["I love this crowd.","Best seat in the house right here."],
   pinWin:["What a finish!","Take a bow — incredible showing."],
   koWin:["Sleep tight. Night-night.","Lights out — literally."],
@@ -2491,6 +2513,10 @@ function applyDamage(attacker,victim,amount,type){
   victim.health=clamp(victim.health-amount,0,100);
   victim.lastHitBy=attacker;
   if(victim.health<=25&&victim.health>0&&!victim.lowWarned){ victim.lowWarned=true; sayComm('lowHp',{v:victim.def.name},1); }
+  if(stipulation==='firstblood'&&!victim.bleeding&&phase==='playing'){
+    const bc = type==='finisher'?1 : type==='grapple'?(victim.health<80?0.35:0) : type==='kick'?(victim.health<65?0.5:0) : 0;
+    if(bc>0) checkBlood(victim,attacker,bc);
+  }
   if(victim.state==='pinning'&&pinState&&pinState.attacker===victim) cancelPin();
   if(victim.state==='climb') setTicker(`${victim.def.name}'s cage climb is thwarted!`);
   if(refObj&&(type==='finisher'||type==='grapple')) refObj.reactT=0.9;
@@ -2607,8 +2633,9 @@ function resolveMelee(attacker,victim,type){
   if(!weaponSwing) shortCall(attacker,type);
   hitStun(victim,toX/dl,toZ/dl, type==='kick'?0.5:0.3, type==='kick'?3.4:2.1);
   if(weaponSwing) sayComm('weaponHit',{a:attacker.def.name,v:victim.def.name},1);
+  if(weaponSwing) checkBlood(victim,attacker,0.85);
   else if(attacker.combo>=3) sayComm('combo',{a:attacker.def.name,v:victim.def.name},0);
-  if(weaponSwing&&Math.random()<0.3) dropWeapon(attacker);
+  if(weaponSwing&&stipulation!=='extreme'&&Math.random()<0.3) dropWeapon(attacker);
   if(isOverTopMode()&&type==='kick'&&nearRope(victim,0.6)) eliminate(victim,toX/dl,toZ/dl);
   return true;
 }
@@ -2876,6 +2903,7 @@ function buildLadderProps(){
   });
   const hinge=new THREE.Mesh(new THREE.BoxGeometry(0.8,0.14,0.2), darkMetal); hinge.position.y=3.28; ladder.add(hinge);
   ladder.position.set(LADDER_POS.x,RING_Y,LADDER_POS.z); ladder.rotation.y=0.5;
+  ladderMesh=ladder;
   ladderGroup.add(ladder);
   titleMesh=new THREE.Group();
   const strap=new THREE.Mesh(new THREE.BoxGeometry(0.09,0.85,0.04), std(0x3f2a17,0.8)); strap.position.y=0.6; titleMesh.add(strap);
@@ -2905,11 +2933,12 @@ function buildLadderProps(){
 function setupLadderProps(){
   if(!ladderGroup) return;
   const lad=isLadderMode();
-  ladderGroup.visible=lad;
+  ladderGroup.visible=true;
+  if(ladderMesh) ladderMesh.visible=lad;
   if(titleMesh) titleMesh.visible=lad;
   tables.forEach(t=>{
     t.broken=false;
-    t.group.visible=(stipulation==='tlc');
+    t.group.visible=(stipulation==='tlc'||stipulation==='tables'||stipulation==='extreme');
     t.topL.rotation.set(0,0,0); t.topR.rotation.set(0,0,0);
     t.topL.position.set(-0.48,0.78,0); t.topR.position.set(0.48,0.78,0);
   });
@@ -2945,6 +2974,17 @@ function startLadderClimb(w){
 function winLadder(w){
   if(titleMesh) titleMesh.visible=false;
   endMatch(w,'LADDER');
+}
+function checkBlood(victim,attacker,chance){
+  if(!victim||victim.bleeding||stipulation!=='firstblood'||phase!=='playing') return false;
+  if(Math.random()>chance) return false;
+  victim.bleeding=true;
+  const hp=chestPos(victim); hp.y+=0.55;
+  burst(hp.x,hp.y,hp.z,0xdc2626,26,3,0.7);
+  announce('FIRST BLOOD!','#f87171');
+  sayComm('firstBlood',{a:attacker?attacker.def.name:'',v:victim.def.name},2);
+  if(attacker) endMatch(attacker,'FIRST BLOOD');
+  return true;
 }
 function handleTagElimination(victim,source){
   if(!victim||victim.eliminated) return true;
@@ -2997,6 +3037,7 @@ function updateFighter(w,dt){
   w.comboT=Math.max(0,w.comboT-dt);
   if(w.comboT<=0) w.combo=0;
   if(w.health>45) w.lowWarned=false;
+  if(w.bleeding&&Math.random()<dt*1.5){ const hp=chestPos(w); hp.y+=0.55; burst(hp.x,hp.y,hp.z,0xdc2626,3,0.7,0.4); }
   w.stateT+=dt;
   const st=w.state;
   const it=w.intent||emptyIntent();
@@ -3155,13 +3196,14 @@ function updateFighter(w,dt){
         const dmg=grappleDamage(w.def)*cfgMul;
         if(applyDamage(w,opp,dmg,'grapple')){
           opp.grappleDamageDone=true;
-          if(stipulation==='tlc'){
+          if(stipulation==='tlc'||stipulation==='tables'||stipulation==='extreme'){
             const tbl=nearestTable(opp);
             if(tbl){
               breakTable(tbl);
               applyDamage(w,opp,8,'grapple');
               announceThrottled('table','THROUGH THE TABLE!','#fbbf24',0.5);
               sayComm('tableBreak',{a:w.def.name,v:opp.def.name},2);
+              if(stipulation==='tables') endMatch(w,'TABLES');
             }
           }
           if(isOverTopMode()&&nearRope(opp,1.15)){
@@ -3610,7 +3652,7 @@ function introTip(){
 function setupMatch(){
   if(stipulation==='rumble'&&matchCount<30){ matchCount=30; buildEntrantsRandom(); }
   else if(stipulation==='battle'&&matchCount<3){ matchCount=4; buildEntrantsRandom(); }
-  if(matchType==='tag'&&!['standard','nodq','ladder','tlc'].includes(stipulation)) stipulation='standard';
+  if(matchType==='tag'&&!['standard','nodq','ladder','tlc','tables','firstblood','extreme'].includes(stipulation)) stipulation='standard';
   validateEntrants();
   fighters.forEach(disposeFighter);
   const initialEntrants = stipulation==='rumble' ? entrants.slice(0,2) : entrants;
@@ -3644,7 +3686,7 @@ function setupMatch(){
     const sx=clamp((i-(fighters.length-1)/2)*1.15,-4.2,4.2);
     w.group.position.set(sx,1.25,-13.6);
     w.floorY=1.25; w.floorTargetY=1.25; w.vel.set(0,0,0); w.airY=0;
-    w.enterTarget=cornerTargets[i]; w.enterStage=0; w.enterT=0; w.enterDelay=i*0.35;
+    w.enterTarget=cornerTargets[i]; w.enterStage=0; w.enterT=0; w.enterDelay=2.2+i*0.35;
     w.yaw=Math.atan2(0-sx,10);
     startState(w,'entering',999);
   });
@@ -3713,7 +3755,7 @@ function endMatch(win,method){
     const big={'PINFALL':'PIN FALL!','KO':'KNOCKOUT!','LAST MAN STANDING':'LAST MAN STANDING!','CAGE ESCAPE':'CAGE ESCAPE!','BATTLE ROYALE':'BATTLE ROYALE WINNER!','ROYAL RUMBLE':'ROYAL RUMBLE WINNER!','IRON MAN FALL':'IRON MAN FALL!','IRON MAN DECISION':'IRON MAN DECISION!','TIME':'TIME DECISION!','DRAW':'DRAW!'};
     announce(big[method]||(method+'!'), win.slot===0?'#fbbf24':'#fda4af');
     const _others=fighters.filter(f=>f!==win);
-    const _endKind = method==='PINFALL'?'pinWin':method==='KO'?'koWin':method==='CAGE ESCAPE'?'cageEscape':method==='ROYAL RUMBLE'?'rumbleWin':method==='LAST MAN STANDING'?'lmsWin':method.indexOf('IRON')===0?'ironWin':method.indexOf('LADDER')===0?'ladderWin':method==='TAG ELIMINATION'?'tagElim':'timeEnd';
+    const _endKind = method==='PINFALL'?'pinWin':method==='KO'?'koWin':method==='CAGE ESCAPE'?'cageEscape':method==='ROYAL RUMBLE'?'rumbleWin':method==='LAST MAN STANDING'?'lmsWin':method.indexOf('IRON')===0?'ironWin':method.indexOf('LADDER')===0?'ladderWin':method==='TAG ELIMINATION'?'tagElim':method==='FIRST BLOOD'?'firstBlood':method==='TABLES'?'tableWin':'timeEnd';
     sayComm(_endKind,{a:win.def.name,v:_others.length===1?_others[0].def.name:(_others.length+' opponents'),f:win.def.finisher.name},2);
   }
   finisherCamT=0;
@@ -3873,7 +3915,7 @@ function checkMatchEnd(dt){
     }
     return;
   }
-  if(isLadderMode()){
+  if(isLadderMode()||stipulation==='tables'||stipulation==='firstblood'){
     fighters.forEach(w=>{
       if(w.health<=0){
         w.health=1;
@@ -3925,7 +3967,7 @@ function updateMatch(dt){
         }
       });
     }
-    if(((allIn&&introT>1.4)||introT>10||skip)&&phase==='intro'){
+    if(((allIn&&introT>6.2)||introT>13||skip)&&phase==='intro'){
       phase='playing';
       els.splash.classList.add('hidden');
       announce('FIGHT!','#ffffff');
@@ -4032,7 +4074,19 @@ function updateMatch(dt){
 /* ---------------- Camera ---------------- */
 function updateCamera(dt){
   const desired=new THREE.Vector3(), look=new THREE.Vector3();
-  if(phase==='menu'){
+  if(phase==='intro'&&introT<6.5){
+    // Cinematic entrance shots: arena wide → stage close-up → ramp tracking (hard cuts)
+    const D=arenaDef();
+    const R=Math.max(D.rx||0,D.crowdR||13)*1.9+12;
+    let shot=0;
+    if(introT>=2.2&&introT<4.4) shot=1; else if(introT>=4.4) shot=2;
+    if(shot!==updateCamera._lastShot){ updateCamera._lastShot=shot; updateCamera._snap=true; }
+    if(shot===0){ desired.set(Math.sin(0.7)*R*0.55,R*0.40,Math.cos(0.7)*R*0.62); look.set(0,2,-6); }
+    else if(shot===1){ desired.set(-7,3.4,-4.2); look.set(0,2.8,-13.8); }
+    else { desired.set(10,3.4,-1); look.set(0,1.3,-5); }
+    if(updateCamera._snap){ camPosSmooth.copy(desired); camTargetSmooth.copy(look); updateCamera._snap=false; }
+  }
+  else if(phase==='menu'){
     camSpeedAngle+=dt*0.1;
     desired.set(Math.sin(camSpeedAngle)*11.5, 5.2, Math.cos(camSpeedAngle)*11.5);
     look.set(0,1.4,0);
@@ -4103,6 +4157,8 @@ function updateHud(force){
   if(els.multiHud) els.multiHud.classList.toggle('hidden',!multi);
   els.p1Health.style.width=a.health+'%'; barColor(els.p1Health,a.health);
   els.p2Health.style.width=b.health+'%'; barColor(els.p2Health,b.health);
+  if(els.p1HpNum){ els.p1HpNum.textContent=Math.round(a.health); els.p1HpNum.style.color=a.health>50?'#6ee7b7':a.health>25?'#fbbf24':'#f87171'; }
+  if(els.p2HpNum){ els.p2HpNum.textContent=Math.round(b.health); els.p2HpNum.style.color=b.health>50?'#6ee7b7':b.health>25?'#fbbf24':'#f87171'; }
   els.p1Stam.style.width=a.stamina+'%'; els.p2Stam.style.width=b.stamina+'%';
   els.p1Mom.style.width=a.momentum+'%'; els.p2Mom.style.width=b.momentum+'%';
   els.p1Mom.classList.toggle('readyPulse', a.momentum>=100);
@@ -4120,7 +4176,7 @@ function updateHud(force){
       const hp=$('chipHp'+i), mom=$('chipMom'+i), st=$('chipStatus'+i);
       if(hp){ hp.style.width=w.health+'%'; hp.style.background=w.eliminated?'#3f3f46':(w.health>50?'#22c55e':w.health>25?'#f59e0b':'#dc2626'); }
       if(mom){ mom.style.width=w.momentum+'%'; mom.classList.toggle('readyPulse',w.momentum>=100); }
-      if(st) st.textContent = w.eliminated?'OUT ✖':w.state==='ringside'?'APRON':(w.state==='down'||w.state==='pinned')?'DOWN':(w.state==='entering'?`#${(w.entryNum||i+1)} IN…`:(stipulation==='ironman'?`FALLS ${w.falls||0}`:(w.momentum>=100?'★ FIN':`#${w.entryNum||i+1}`)));
+      if(st) st.textContent = w.eliminated?'OUT ✖':w.state==='ringside'?'APRON':w.bleeding?'🩸 BLEEDING':(w.state==='down'||w.state==='pinned')?'DOWN':(w.state==='entering'?`#${(w.entryNum||i+1)} IN…`:(stipulation==='ironman'?`FALLS ${w.falls||0}`:(w.momentum>=100?'★ FIN':`#${w.entryNum||i+1}`)));
     });
     const sum=$('rumbleSummary');
     if(sum&&rumbleState&&stipulation==='rumble'){
@@ -4140,6 +4196,12 @@ function updateHud(force){
 function promptFor(w,labels){
   if(phase!=='playing'||!w||w.eliminated) return null;
   if(pinState && pinState.victim===w) return {text:`MASH ATTACK KEYS TO KICK OUT!`, cls:'text-sky-300'};
+  if(stipulation==='tables'){
+    const tbl=nearestTable(w);
+    const nearOpp=nearestStandingOpponent(w);
+    if(tbl&&nearOpp&&Math.hypot(nearOpp.group.position.x-tbl.x,nearOpp.group.position.z-tbl.z)<2.2) return {text:`Grapple them through the table!`,cls:'text-amber-300'};
+    if(tbl) return {text:`Table is set — drag a rival over to it!`,cls:'text-zinc-200'};
+  }
   if(isLadderMode()){
     if(w.state==='grabbing') return {text:`Grab the title!`,cls:'text-amber-300'};
     if(w.state==='climb'&&w.climbKind==='ladder') return {text:`Climbing the ladder — don't get knocked off!`,cls:'text-amber-300'};
@@ -4169,7 +4231,7 @@ function promptFor(w,labels){
   }
   if(downed&&stipAllowsPin()&&!pinState) return {text:`Opponent down — get to them and pin!`,cls:'text-zinc-200'};
   if(w.weapon) return {text:`${w.weapon.label==='steel chair'?'Chair':'Stick'} ready — [J] to swing!`,cls:'text-amber-300'};
-  if(stipulation==='nodq'&&!w.weapon){
+  if(weaponsAllowed()&&!w.weapon){
     const wp=nearestFreeWeapon(w,1.8);
     if(wp) return {text:`Press [${labels.pickup}] — pick up the ${wp.label}!`,cls:'text-amber-300'};
   }
@@ -4217,7 +4279,7 @@ function updateCategoryUI(){
   if(cs) cs.classList.toggle('selGlow',!isTag);
   if(ct) ct.classList.toggle('selGlow',isTag);
   document.querySelectorAll('.stipCard').forEach(c=>{
-    const dis = isTag && !['standard','nodq','ladder','tlc'].includes(c.dataset.stip);
+    const dis = isTag && !['standard','nodq','ladder','tlc','tables','firstblood','extreme'].includes(c.dataset.stip);
     c.classList.toggle('opacity-40',dis);
   });
 }
@@ -4429,7 +4491,7 @@ function runSelfTests(){
   const out=[];
   const t=(name,fn)=>{ let ok=false; try{ ok=!!fn(); }catch(e){ ok=false; } out.push({name,ok}); };
   t('Roster expanded to 110 generic wrestlers', ()=>ROSTER.length===110);
-  t('Seven stipulations registered', ()=>['standard','battle','rumble','lms','nodq','cage','ironman'].every(s=>!!STIP_LABELS[s]&&!!STIP_DESC[s]));
+  t('Twelve stipulations registered (incl. weapon matches)', ()=>['standard','battle','rumble','lms','nodq','cage','ironman','ladder','tlc','tables','firstblood','extreme'].every(s=>!!STIP_LABELS[s]&&!!STIP_DESC[s]));
   t('60 arenas + stage builders registered', ()=>ARENAS.length===60&&typeof buildStage==='function'&&typeof buildPirateStage==='function'&&typeof setArena==='function'&&ARENAS.filter(a=>a.name.startsWith('WRESTLEMANIA')).length===42);
   t('All-CPU demo option available', ()=>typeof allCpu==='boolean'&&typeof padState==='function');
   t('Entrance path heights sane (ring/stage/ramp/floor)', ()=>floorHeightAt(0,0)===RING_Y&&floorHeightAt(0,-13.9)===1.25&&floorHeightAt(0,-9.6)>0.5&&floorHeightAt(0,-20)===0);
@@ -4504,7 +4566,7 @@ function wireUI(){
     tagMode=card.dataset.tagmode||'standard';
     teamSize=parseInt(card.dataset.teamsize||'1',10);
     matchCount=parseInt(card.dataset.count,10);
-    if(matchType==='tag'&&!['standard','nodq','ladder','tlc'].includes(stipulation)) stipulation='standard';
+    if(matchType==='tag'&&!['standard','nodq','ladder','tlc','tables','firstblood','extreme'].includes(stipulation)) stipulation='standard';
     buildEntrantsRandom(); syncFlowUI(); setDemoFighters();
     playThud('punch');
   }));
@@ -4526,7 +4588,7 @@ function wireUI(){
   document.querySelectorAll('.stipCard').forEach(c=>c.addEventListener('click',()=>{
     initAudio();
     stipulation=c.dataset.stip;
-    if(matchType==='tag'&&!['standard','nodq','ladder','tlc'].includes(stipulation)) stipulation='standard';
+    if(matchType==='tag'&&!['standard','nodq','ladder','tlc','tables','firstblood','extreme'].includes(stipulation)) stipulation='standard';
     syncFlowUI(); setDemoFighters();
     playThud('punch');
   }));
@@ -4578,7 +4640,7 @@ function wireUI(){
   });
   if(els.stipSelect) els.stipSelect.addEventListener('change',e=>{
     stipulation=e.target.value;
-    if(matchType==='tag'&&!['standard','nodq','ladder','tlc'].includes(stipulation)) stipulation='standard';
+    if(matchType==='tag'&&!['standard','nodq','ladder','tlc','tables','firstblood','extreme'].includes(stipulation)) stipulation='standard';
     if(stipulation==='rumble'&&matchCount<30){ matchCount=30; buildEntrantsRandom(); }
     else if(stipulation==='battle'&&matchCount<3){ matchCount=4; buildEntrantsRandom(); }
     updateSelectUI(); setDemoFighters();

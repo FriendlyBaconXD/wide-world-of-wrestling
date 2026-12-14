@@ -43,6 +43,9 @@ Or unzip a release and open `index.html` in a modern browser with internet acces
 | Iron Man | Pins/KOs score falls; most falls at the bell wins, ties go to sudden death. |
 | Ladder Match | No pins — climb the ladder (**L** beside it) and grab the hanging title at the top. Getting hit knocks you off. |
 | TLC | Ladder title-grab rules + breakable tables in the corners (grapple rivals through them) and No DQ weapons. |
+| Tables Match | Only way to win: grapple a rival through a corner table to shatter it. Weapons legal, pins/KOs don't count. |
+| First Blood | Weapons, slams and finishers can draw blood — first wrestler to bleed loses instantly. |
+| Extreme Rules | Pins/KOs count, extra plunder everywhere (never taken away) plus breakable tables. |
 
 Tag variants: **Tornado Tag** (everyone legal, no tags) and **Tag Elimination** (pinned/KO'd wrestlers are eliminated; partners fight on alone until the team is wiped). Commentary booth (Cole & Graves) reacts to the action throughout — toggle browser-voice TTS in the Test Lab.
 

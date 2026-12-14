@@ -4793,7 +4793,8 @@ function updateCategoryUI(){
   if(ct) ct.classList.toggle('selGlow',isTag);
   document.querySelectorAll('.stipCard').forEach(c=>{
     const dis = (c.dataset.stip==='wargames'||c.dataset.stip==='dusty') ? !isTag : (isTag && !['standard','nodq','ladder','tlc','tables','firstblood','extreme','wargames','dusty'].includes(c.dataset.stip));
-    c.classList.toggle('opacity-40',dis);
+    c.style.display = dis ? 'none' : '';
+    c.classList.remove('opacity-40');
   });
 }
 function buildArenaCards(){
@@ -5152,7 +5153,7 @@ function wireUI(){
     tagMode=card.dataset.tagmode||'standard';
     teamSize=parseInt(card.dataset.teamsize||'1',10);
     matchCount=parseInt(card.dataset.count,10);
-    if(stipulation==='wargames'&&matchType!=='tag') stipulation='standard';
+    if((stipulation==='wargames'||stipulation==='dusty')&&matchType!=='tag') stipulation='standard';
     if(matchType==='tag'&&!['standard','nodq','ladder','tlc','tables','firstblood','extreme','wargames','dusty'].includes(stipulation)) stipulation='standard';
     buildEntrantsRandom(); syncFlowUI(); setDemoFighters();
     playThud('punch');

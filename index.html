@@ -867,6 +867,15 @@ function makeCanvas(w,h,draw){
   draw(c.getContext('2d'),w,h);
   const t=new THREE.CanvasTexture(c); t.colorSpace=THREE.SRGBColorSpace; t.anisotropy=4; return t;
 }
+/* Shrink the font until the text fits maxW, so long venue names never clip off LED signs */
+function fitFont(g,text,basePx,maxW,weight){
+  let px=basePx;
+  g.font=`${weight||900} ${px}px Arial`;
+  const tw=g.measureText(text).width;
+  if(tw>maxW&&tw>0) px=Math.max(10,Math.floor(px*maxW/tw));
+  g.font=`${weight||900} ${px}px Arial`;
+  return px;
+}
 function matTexture(){
   return makeCanvas(2048,2048,(g,w,h)=>{
     g.fillStyle='#79828f'; g.fillRect(0,0,w,h);
@@ -887,8 +896,9 @@ function apronTexture(){
     const gr=g.createLinearGradient(0,0,0,h); gr.addColorStop(0,'#1e293b'); gr.addColorStop(1,'#020617');
     g.fillStyle=gr; g.fillRect(0,0,w,h);
     g.fillStyle='#dc2626'; g.fillRect(0,h-26,w,26);
-    g.font='900 68px Arial'; g.textAlign='center'; g.fillStyle='#f8fafc';
+    g.textAlign='center'; g.fillStyle='#f8fafc';
     g.shadowColor='rgba(125,211,252,0.8)'; g.shadowBlur=18;
+    fitFont(g,'WIDE WORLD OF WRESTLING 3D  ★  WIDE WORLD OF WRESTLING 3D  ★',68,w-48);
     g.fillText('WIDE WORLD OF WRESTLING 3D  ★  WIDE WORLD OF WRESTLING 3D  ★', w/2, 150);
   });
   t.wrapS=THREE.RepeatWrapping; return t;
@@ -899,8 +909,9 @@ function stripesTexture(){
 function signTexture(){
   return makeCanvas(1024,192,(g,w,h)=>{
     g.fillStyle='#050816'; g.fillRect(0,0,w,h);
-    g.font='900 60px Arial'; g.textAlign='center';
+    g.textAlign='center';
     g.shadowColor='#f59e0b'; g.shadowBlur=34; g.fillStyle='#fbbf24';
+    fitFont(g,'WIDE WORLD OF WRESTLING',60,w-60);
     g.fillText('WIDE WORLD OF WRESTLING', w/2, 122);
   });
 }
@@ -999,9 +1010,11 @@ WM_DEFS.forEach((t,i)=>{
 });
 let currentArenaId='marvel', arenaGroup=null;
 function arenaDef(){ return ARENAS.find(a=>a.id===currentArenaId)||ARENAS[0]; }
+function isWmArena(def){ return /^wm\d+$/.test((def&&def.id)||'') || !!(((def&&def.name)||'').startsWith('WRESTLEMANIA')); }
 function floorHeightAt(x,z){
   if(Math.abs(x)<=6.6&&Math.abs(z)<=6.6) return RING_Y;
-  if(z<=-11.5&&z>=-16.4&&Math.abs(x)<=5.3) return 1.25;
+  if(isWmArena(arenaDef())){ if(z<=-11.5&&z>=-17.2&&Math.abs(x)<=7.6) return 1.25; }
+  else if(z<=-11.5&&z>=-16.4&&Math.abs(x)<=5.3) return 1.25;
   if(z<-7.7&&z>=-11.5&&Math.abs(x)<=2.0) return lerp(1.25,0.05,clamp((z+11.5)/3.8,0,1));
   return 0;
 }
@@ -1259,8 +1272,9 @@ function buildArenaEnvironment(def){
   // LED boards facing the ring
   const ledTex=makeCanvas(1024,96,(g,w,h)=>{
     g.fillStyle='#0a0f2a'; g.fillRect(0,0,w,h);
-    g.font='900 50px Arial'; g.textAlign='center';
+    g.textAlign='center';
     g.shadowColor='#38bdf8'; g.shadowBlur=16; g.fillStyle='#7dd3fc';
+    fitFont(g,def.led||'★ WIDE WORLD OF WRESTLING LIVE ★',50,w-44);
     g.fillText(def.led||'★ WIDE WORLD OF WRESTLING LIVE ★', w/2, 63);
   });
   const ledMat=new THREE.MeshBasicMaterial({map:ledTex});
@@ -1271,7 +1285,8 @@ function buildArenaEnvironment(def){
 
   // Entrance arch pillars flanking the stage (north)
   const archMat=std(0x1e293b,0.6,0.3);
-  [-5.6,5.6].forEach(x=>{ const p=new THREE.Mesh(new THREE.BoxGeometry(0.8,6.2,0.8), archMat); p.position.set(x,3.1,-14.8); p.castShadow=true; scene.add(p); });
+  const archX=isWmArena(def)?8.8:5.6;
+  [-archX,archX].forEach(x=>{ const p=new THREE.Mesh(new THREE.BoxGeometry(0.8,6.2,0.8), archMat); p.position.set(x,3.1,-14.8); p.castShadow=true; scene.add(p); });
 
   // Floodlight towers
   buildLightTowers(def);
@@ -1372,46 +1387,67 @@ function buildLights(def){
 }
 
 function buildStage(def){
+  const wm=isWmArena(def);
   const g=new THREE.Group();
   const stageMat=std(0x1b2233,0.7,0.25), darkMat=std(0x0d1220,0.8);
-  const plat=new THREE.Mesh(new THREE.BoxGeometry(10.4,1.25,4.8), stageMat);
-  plat.position.set(0,0.625,-13.9); plat.castShadow=true; plat.receiveShadow=true; g.add(plat);
+  const PW=wm?15:10.4, PD=wm?5.6:4.8, PZ=wm?-14.3:-13.9;
+  const plat=new THREE.Mesh(new THREE.BoxGeometry(PW,1.25,PD), stageMat);
+  plat.position.set(0,0.625,PZ); plat.castShadow=true; plat.receiveShadow=true; g.add(plat);
   const stripTex=makeCanvas(1024,80,(gg,w,h)=>{
     gg.fillStyle='#070b1d'; gg.fillRect(0,0,w,h);
-    gg.font='900 44px Arial'; gg.textAlign='center';
+    gg.textAlign='center';
     gg.shadowColor='#38bdf8'; gg.shadowBlur=12; gg.fillStyle='#7dd3fc';
+    fitFont(gg,def.led||'★ WIDE WORLD OF WRESTLING LIVE ★',44,w-44);
     gg.fillText(def.led||'★ WIDE WORLD OF WRESTLING LIVE ★', w/2, 56);
   });
-  const strip=new THREE.Mesh(new THREE.PlaneGeometry(9.6,0.75), new THREE.MeshBasicMaterial({map:stripTex}));
-  strip.position.set(0,0.68,-11.47); g.add(strip);
+  const strip=new THREE.Mesh(new THREE.PlaneGeometry(wm?14:9.6,0.75), new THREE.MeshBasicMaterial({map:stripTex}));
+  strip.position.set(0,0.68,PZ+PD/2+0.03); g.add(strip);
   const screenTex=makeCanvas(1024,512,(gg,w,h)=>{
     const gr=gg.createLinearGradient(0,0,w,h);
     gr.addColorStop(0,'#0b1030'); gr.addColorStop(0.55,'#1e1b4b'); gr.addColorStop(1,'#701a75');
     gg.fillStyle=gr; gg.fillRect(0,0,w,h);
     gg.strokeStyle='rgba(125,211,252,0.55)'; gg.lineWidth=6; gg.strokeRect(18,18,w-36,h-36);
     gg.textAlign='center'; gg.shadowColor='#f59e0b'; gg.shadowBlur=26; gg.fillStyle='#fbbf24';
-    gg.font='900 88px Arial'; gg.fillText(def.name, w/2, 205);
-    gg.shadowColor='#38bdf8'; gg.fillStyle='#7dd3fc'; gg.font='900 62px Arial';
+    fitFont(gg,def.name,88,w-96); gg.fillText(def.name, w/2, 205);
+    gg.shadowColor='#38bdf8'; gg.fillStyle='#7dd3fc';
+    fitFont(gg,'WIDE WORLD OF WRESTLING',62,w-96);
     gg.fillText('WIDE WORLD OF WRESTLING', w/2, 318);
     gg.shadowBlur=0; gg.fillStyle='#f8fafc'; gg.font='700 34px Arial';
     gg.fillText('★ LIVE TONIGHT ★', w/2, 400);
   });
-  const frame=new THREE.Mesh(new THREE.BoxGeometry(9.9,4.6,0.35), darkMat); frame.position.set(0,3.5,-16.28); g.add(frame);
-  const screen=new THREE.Mesh(new THREE.PlaneGeometry(9.2,4.0), new THREE.MeshBasicMaterial({map:screenTex}));
-  screen.position.set(0,3.5,-16.05); g.add(screen);
-  const beam=new THREE.Mesh(new THREE.BoxGeometry(10.6,0.4,0.4), stageMat); beam.position.set(0,5.85,-15.9); g.add(beam);
+  const FW=wm?13.6:9.9, FH=wm?6.4:4.6, FY=wm?4.45:3.5, FZ=wm?-16.9:-16.28;
+  const frame=new THREE.Mesh(new THREE.BoxGeometry(FW,FH,0.35), darkMat); frame.position.set(0,FY,FZ); g.add(frame);
+  const screen=new THREE.Mesh(new THREE.PlaneGeometry(wm?12.8:9.2,wm?5.6:4.0), new THREE.MeshBasicMaterial({map:screenTex}));
+  screen.position.set(0,FY,FZ+0.23); g.add(screen);
+  const beamY=FY+FH/2+0.05;
+  const beam=new THREE.Mesh(new THREE.BoxGeometry(wm?14.6:10.6,0.4,0.4), stageMat); beam.position.set(0,beamY,FZ+0.38); g.add(beam);
   const bulbMat=new THREE.MeshBasicMaterial({color:0xffd27d});
-  for(let i=0;i<14;i++){ const b=new THREE.Mesh(new THREE.SphereGeometry(0.09,10,8), bulbMat); b.position.set(-4.9+i*0.755,5.6,-15.66); g.add(b); }
+  const bulbN=wm?22:14, bulbSpread=wm?13.6:9.8;
+  for(let i=0;i<bulbN;i++){ const b=new THREE.Mesh(new THREE.SphereGeometry(0.09,10,8), bulbMat); b.position.set(-bulbSpread/2+i*(bulbSpread/(bulbN-1)),beamY-0.25,FZ+0.62); g.add(b); }
   const curtainMat=std(0x4c0519,0.95);
-  [-1,1].forEach(s=>{ const cur=new THREE.Mesh(new THREE.BoxGeometry(1.1,4.4,0.18), curtainMat); cur.position.set(s*5.0,3.3,-15.95); g.add(cur); });
+  [-1,1].forEach(s=>{ const cur=new THREE.Mesh(new THREE.BoxGeometry(1.1,FH-0.2,0.18), curtainMat); cur.position.set(s*(FW/2+0.1),FY-0.2,FZ+0.33); g.add(cur); });
+  if(wm){
+    const goldMat=new THREE.MeshBasicMaterial({color:0xfbbf24});
+    const trim=new THREE.Mesh(new THREE.BoxGeometry(PW,0.14,0.1), goldMat);
+    trim.position.set(0,1.22,PZ+PD/2+0.03); g.add(trim);
+    [-1,1].forEach(s=>{
+      const pyH=FH+1.4, px=s*(FW/2+1.15);
+      const py=new THREE.Mesh(new THREE.BoxGeometry(0.85,pyH,0.85), darkMat);
+      py.position.set(px,pyH/2,FZ+0.45); py.castShadow=true; g.add(py);
+      const pstrip=new THREE.Mesh(new THREE.PlaneGeometry(0.42,pyH-0.5), goldMat);
+      pstrip.position.set(px,pyH/2,FZ+0.9); g.add(pstrip);
+      const orb=new THREE.Mesh(new THREE.SphereGeometry(0.2,12,10), bulbMat);
+      orb.position.set(px,pyH+0.25,FZ+0.45); g.add(orb);
+    });
+  }
   const rampAngle=Math.atan2(1.2,3.8);
-  const ramp=new THREE.Mesh(new THREE.BoxGeometry(3.6,0.16,4.1), std(0x232b3d,0.65,0.3));
+  const ramp=new THREE.Mesh(new THREE.BoxGeometry(wm?5.4:3.6,0.16,4.1), std(0x232b3d,0.65,0.3));
   ramp.position.set(0,0.66,-9.6); ramp.rotation.x=rampAngle; ramp.receiveShadow=true; ramp.castShadow=true; g.add(ramp);
   [-1,1].forEach(s=>{
     const rail=new THREE.Mesh(new THREE.BoxGeometry(0.12,0.12,4.1), new THREE.MeshBasicMaterial({color:0x38bdf8}));
-    rail.position.set(s*1.72,0.84,-9.6); rail.rotation.x=rampAngle; g.add(rail);
+    rail.position.set(s*(wm?2.55:1.72),0.84,-9.6); rail.rotation.x=rampAngle; g.add(rail);
   });
-  [-1,1].forEach(s=>{ for(let i=0;i<3;i++){ const st=new THREE.Mesh(new THREE.BoxGeometry(1.1,0.22,0.7), stageMat); st.position.set(s*5.9,0.28+i*0.34,-11.9+i*0.55); g.add(st); } });
+  [-1,1].forEach(s=>{ for(let i=0;i<3;i++){ const st=new THREE.Mesh(new THREE.BoxGeometry(1.1,0.22,0.7), stageMat); st.position.set(s*(wm?8.1:5.9),0.28+i*0.34,-11.9+i*0.55); g.add(st); } });
   arenaGroup.add(g);
   return g;
 }
@@ -1461,8 +1497,9 @@ function buildPirateStage(def){
   const nameTex=makeCanvas(1024,180,(gg,w,h)=>{
     gg.fillStyle='#120a04'; gg.fillRect(0,0,w,h);
     gg.textAlign='center'; gg.shadowColor='#f59e0b'; gg.shadowBlur=20; gg.fillStyle='#fbbf24';
-    gg.font='900 76px Arial'; gg.fillText(def.name,w/2,88);
-    gg.shadowColor='#38bdf8'; gg.fillStyle='#7dd3fc'; gg.font='900 38px Arial';
+    fitFont(gg,def.name,76,w-64); gg.fillText(def.name,w/2,88);
+    gg.shadowColor='#38bdf8'; gg.fillStyle='#7dd3fc';
+    fitFont(gg,'★ WIDE WORLD OF WRESTLING ★',38,w-64);
     gg.fillText('★ WIDE WORLD OF WRESTLING ★',w/2,148);
   });
   const nameScreen=new THREE.Mesh(new THREE.PlaneGeometry(11,1.9), new THREE.MeshBasicMaterial({map:nameTex}));
@@ -1535,8 +1572,9 @@ function buildArenaExtras(def){
     const boardTex=makeCanvas(1024,384,(gg,w,h)=>{
       gg.fillStyle='#050816'; gg.fillRect(0,0,w,h);
       gg.textAlign='center'; gg.shadowColor='#f59e0b'; gg.shadowBlur=24; gg.fillStyle='#fbbf24';
-      gg.font='900 100px Arial'; gg.fillText(def.name,w/2,165);
-      gg.shadowColor='#38bdf8'; gg.fillStyle='#7dd3fc'; gg.font='900 60px Arial';
+      fitFont(gg,def.name,100,w-64); gg.fillText(def.name,w/2,165);
+      gg.shadowColor='#38bdf8'; gg.fillStyle='#7dd3fc';
+      fitFont(gg,'★ WIDE WORLD OF WRESTLING LIVE ★',60,w-64);
       gg.fillText('★ WIDE WORLD OF WRESTLING LIVE ★',w/2,285);
     });
     const sideMat=new THREE.MeshBasicMaterial({map:boardTex});

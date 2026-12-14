@@ -2318,7 +2318,7 @@ let camSpeedAngle=0;
 
 const KEYS_P1={left:'KeyA',right:'KeyD',up:'KeyW',down:'KeyS',punch:'KeyJ',kick:'KeyK',grapple:'KeyL',finisher:'KeyU',pin:'KeyE',dodge:'Space',sprint:'ShiftLeft',taunt:'KeyT',pickup:'KeyF'};
 const KEYS_P2={left:'ArrowLeft',right:'ArrowRight',up:'ArrowUp',down:'ArrowDown',punch:'Comma',kick:'Period',grapple:'Slash',finisher:'ShiftRight',pin:'Enter',dodge:'Digit0',sprint:'Backslash',taunt:'Quote',pickup:'KeyB'};
-const PIN_LABELS = { p1:{fin:'U',pin:'E',pickup:'F',grap:'L'}, p2:{fin:'R-Shift',pin:'Enter',pickup:'B',grap:'/'} };
+const PIN_LABELS = { p1:{fin:'U',pin:'E',pickup:'F',grap:'L',atk:'J'}, p2:{fin:'R-Shift',pin:'Enter',pickup:'B',grap:'/',atk:','} };
 const keysDown=new Set(), keysPrev=new Set();
 const justPressed=code=>keysDown.has(code)&&!keysPrev.has(code);
 
@@ -2438,6 +2438,13 @@ function aiIntent(w){
   const d=dist2D(w,opp);
   const dx=opp.group.position.x-w.group.position.x, dz=opp.group.position.z-w.group.position.z;
   const dl=Math.hypot(dx,dz)||1, nx=dx/dl, nz=dz/dl;
+  if(pinState&&fighters.length>2&&pinBreakerEligible(w)){
+    const vp=pinState.victim.group.position;
+    const vd=Math.hypot(vp.x-w.group.position.x,vp.z-w.group.position.z)||1;
+    if(vd>1.9){ it.mx=(vp.x-w.group.position.x)/vd; it.mz=(vp.z-w.group.position.z)/vd; it.sprint=w.stamina>25; return it; }
+    w.yaw=Math.atan2(vp.x-w.group.position.x,vp.z-w.group.position.z);
+    return it;
+  }
   w.aiStrafeT-=frameDt;
   if(w.aiStrafeT<=0){ w.aiStrafeT=rand(1.2,2.6); w.aiStrafeDir=Math.random()<0.5?-1:1; }
   const [lo,hi]=cfg.think;
@@ -2570,6 +2577,7 @@ const COMM_LINES={
   finisherHit:["THE {f}! {a} hits it! {v} is down!","Devastating! The {f} connects — {v} is out of it!","{f} by {a}! Somebody end this!"],
   finisherMiss:["{v} moves! {a}'s {f} hits nothing but air!","DODGED! {v} escapes the {f}!","Not this time! {v} slips out of harm's way!"],
   pinAttempt:["{a} hooks the leg — pin attempt!","{a} goes for the cover! Referee, count it!","Cover hooked — can {v} survive this?!"],
+  pinBreak:["{b} storms in and breaks up the pin!","{b} pulls {a} off — the pin is broken!","Break-up! {b} saves the match for {v}!"],
   nearFall:["Two! {v} barely hangs on — SO close!","The count is at two! Is that it?! No—","Near fall! {v} is hanging on by a thread!"],
   kickout:["KICKOUT! {v} refuses to stay down!","{v} powers out at two! What heart!","No! {v} kicks out — the fight continues!"],
   elimination:["{v} is OUT! Over the top rope!","Eliminated! {v} hits the floor — {n} remain!","{v} has been dumped out! What a throw!"],
@@ -2601,6 +2609,7 @@ const COMM_COLOR={
   finisherHit:["That is IT. Somebody clip that!","Check on him — seriously.","Highlight reel material right there."],
   finisherMiss:["How did he move that fast?!","Lucky man — this time.","You can hear the crowd gasp."],
   pinAttempt:["Hook the leg! That is how you keep shoulders down!","Referee, count it already!"],
+  pinBreak:["Legal every time — that's how you break a pin.","{v} owes {b} dinner for that save."],
   nearFall:["Ohh, I thought that was it!","Two and a half right there!"],
   kickout:["Heart of a champion — unreal!","The referee barely got the count in!"],
   elimination:["Over the ropes and out — gravity wins again.","Safest way to lose a rumble, if there is one."],
@@ -2706,6 +2715,24 @@ function knockDown(victim,dur,dirX,dirZ,impulse=2.2){
   startState(victim,'down',d);
   victim.downDur=d; victim.airY=0.18;
   if(dirX!==undefined){ victim.vel.x=dirX*impulse; victim.vel.z=dirZ*impulse; }
+}
+function pinBreakerEligible(w){
+  if(!pinState||!w||w.eliminated||w.state!=='stand') return false;
+  if(w===pinState.attacker||w===pinState.victim) return false;
+  if(w.team===pinState.attacker.team) return false; // the attacker's own partner never breaks it up
+  return true;
+}
+function breakUpPin(w){
+  if(!pinState) return;
+  const {attacker,victim}=pinState;
+  w.yaw=Math.atan2(victim.group.position.x-w.group.position.x, victim.group.position.z-w.group.position.z);
+  startState(w,'punch',0.46); w.attackCd=Math.max(w.attackCd||0,0.5);
+  cancelPin();
+  attacker.attackCd=Math.max(attacker.attackCd||0,0.9);
+  burst(chestPos(victim).x,chestPos(victim).y,chestPos(victim).z,0xfbbf24,16,3,0.5);
+  setTicker(`${w.def.name} breaks up the pin — ${attacker.def.name} pulled off!`);
+  sayComm('pinBreak',{a:attacker.def.name,v:victim.def.name,b:w.def.name},2);
+  playThud('slap');
 }
 function cancelPin(){
   if(!pinState) return false;
@@ -2977,6 +3004,23 @@ function updatePin(dt){
   const p=pinState; if(!p) return;
   const {attacker,victim}=p;
   p.elapsed+=dt; p.countT+=dt;
+  // Pin break-ups: in multi-man/tag matches a nearby legal rival can storm in and pull the attacker off
+  if(fighters.length>2 && !p.kickout){
+    for(const bw of fighters){
+      if(!pinBreakerEligible(bw)) continue;
+      const bd=Math.hypot(bw.group.position.x-victim.group.position.x, bw.group.position.z-victim.group.position.z);
+      let doBreak=false;
+      if(bw.controlType==='human'){
+        const pressed=!!(bw.intent&&bw.intent.punch)&&!bw._pinPunchPrev;
+        bw._pinPunchPrev=!!(bw.intent&&bw.intent.punch);
+        if(pressed&&bd<2.6) doBreak=true;
+      } else if(bw.controlType==='cpu'&&!forceDummy&&bd<2.6){
+        const partnerSave=matchType==='tag'&&bw.team===victim.team;
+        if(Math.random()<dt*(partnerSave?2.4:1.15)) doBreak=true;
+      }
+      if(doBreak){ breakUpPin(bw); return; }
+    }
+  }
   // Defender mashing (human: real key presses; CPU: simulated)
   if(victim.controlType==='human') p.mash+=victim.intent?victim.intent.mash:0;
   else if(victim.controlType==='cpu' && !forceDummy){
@@ -4361,6 +4405,8 @@ function updateHud(force){
 function promptFor(w,labels){
   if(phase!=='playing'||!w||w.eliminated) return null;
   if(pinState && pinState.victim===w) return {text:`MASH ATTACK KEYS TO KICK OUT!`, cls:'text-sky-300'};
+  if(pinState&&fighters.length>2&&pinBreakerEligible(w)&&dist2D(w,pinState.victim)<2.8)
+    return {text:`Press [${labels.atk}] — BREAK UP THE PIN!`, cls:'text-amber-300'};
   if(stipulation==='tables'){
     const tbl=nearestTable(w);
     const nearOpp=nearestStandingOpponent(w);

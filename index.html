@@ -93,24 +93,23 @@
 <div id="hud" class="fixed inset-0 z-30 pointer-events-none hidden">
 
   <!-- Bottom-centre match info stack -->
-  <div class="absolute bottom-3 left-1/2 -translate-x-1/2 w-[min(920px,96vw)] pointer-events-none flex flex-col items-stretch gap-1.5 rounded-xl px-4 py-2" style="z-index:31;background:rgba(0,0,0,.6);border:1px solid rgba(255,255,255,.18);box-shadow:0 12px 36px rgba(0,0,0,.55)">
+  <div class="absolute bottom-3 left-1/2 -translate-x-1/2 w-[min(780px,96vw)] pointer-events-none flex flex-col items-stretch gap-1 rounded-lg px-3 py-1.5" style="z-index:31;background:rgba(0,0,0,.6);border:1px solid rgba(255,255,255,.18);box-shadow:0 12px 36px rgba(0,0,0,.55)">
 
   <!-- Commentary booth -->
   <div class="w-full pointer-events-none flex flex-col items-center gap-1">
     <div id="commPlay" class="hidden items-center justify-center gap-2 w-full max-w-[94%]">
       <span class="commTag" style="background:linear-gradient(180deg,#ef4444,#991b1b)">COLE</span>
-      <div id="commPlayText" class="glass rounded-xl px-3 py-1.5 text-sm font-semibold flex-1 min-w-0 leading-snug text-center"></div>
+      <div id="commPlayText" class="glass rounded-xl px-3 py-1 text-sm font-semibold flex-1 min-w-0 leading-snug text-center"></div>
     </div>
     <div id="commColor" class="hidden items-center justify-center gap-2 w-full max-w-[94%]">
       <span class="commTag" style="background:linear-gradient(180deg,#3b82f6,#1d4ed8)">GRAVES</span>
-      <div id="commColorText" class="glass rounded-xl px-3 py-1.5 text-sm font-semibold flex-1 min-w-0 leading-snug text-center"></div>
+      <div id="commColorText" class="glass rounded-xl px-3 py-1 text-sm font-semibold flex-1 min-w-0 leading-snug text-center"></div>
     </div>
   </div>
 
   <!-- Mode label between commentary and the health bars -->
-  <div class="w-full text-center leading-tight pointer-events-none">
-    <div id="modeLabel" class="text-[11px] md:text-xs font-extrabold tracking-widest text-amber-300 whitespace-nowrap text-center">EXHIBITION 1V1</div>
-    <div id="diffLabel" class="text-[10px] tracking-widest text-zinc-300 whitespace-nowrap text-center">NORMAL CPU</div>
+  <div class="w-full text-center leading-tight pointer-events-none whitespace-nowrap">
+    <span id="modeLabel" class="text-[11px] md:text-xs font-extrabold tracking-widest text-amber-300">EXHIBITION 1V1</span><span class="text-zinc-500 text-[11px] font-bold"> · </span><span id="diffLabel" class="text-[10px] md:text-[11px] tracking-widest text-zinc-300">NORMAL CPU</span>
   </div>
 
   <!-- Main wrestler bar -->
@@ -118,26 +117,26 @@
     <div class="flex-1 min-w-0">
       <div class="flex items-end justify-between gap-2">
         <div>
-          <div id="p1Name" class="font-black text-lg md:text-2xl tracking-wide leading-none">JOHN CENA</div>
-          <div class="text-[11px] md:text-xs text-sky-200 font-bold tracking-widest"><span id="p1Nick">THE CHAMP</span> · <span id="p1Ctrl" class="text-amber-300">P1 HUMAN</span></div>
+          <div id="p1Name" class="font-black text-base md:text-xl tracking-wide leading-none">JOHN CENA</div>
+          <div class="text-[10px] md:text-[11px] text-sky-200 font-bold tracking-widest"><span id="p1Nick">THE CHAMP</span> · <span id="p1Ctrl" class="text-amber-300">P1 HUMAN</span></div>
         </div>
         <div id="p1Ready" class="hidden text-fuchsia-300 font-black text-xs md:text-sm readyText">★ FINISHER READY [U] ★</div>
       </div>
-      <div class="flex items-center gap-2 mt-1"><div class="bar-shell flex-1 h-4 md:h-5 rounded-md -skew-x-6"><div id="p1Health" class="bar-fill hp-p1" style="width:100%"></div></div><span id="p1HpNum" class="text-sm font-black tabular-nums w-9 text-right text-emerald-300">100</span></div>
-      <div class="bar-shell h-2 rounded mt-1 -skew-x-6"><div id="p1Stam" class="bar-fill stam" style="width:100%"></div></div>
-      <div class="bar-shell h-2.5 rounded mt-1 -skew-x-6"><div id="p1Mom" class="bar-fill mom" style="width:0%"></div></div>
+      <div class="flex items-center gap-2 mt-0.5"><div class="bar-shell flex-1 h-3.5 md:h-4 rounded-md -skew-x-6"><div id="p1Health" class="bar-fill hp-p1" style="width:100%"></div></div><span id="p1HpNum" class="text-[13px] font-black tabular-nums w-8 text-right text-emerald-300">100</span></div>
+      <div class="bar-shell h-1.5 rounded mt-0.5 -skew-x-6"><div id="p1Stam" class="bar-fill stam" style="width:100%"></div></div>
+      <div class="bar-shell h-2 rounded mt-0.5 -skew-x-6"><div id="p1Mom" class="bar-fill mom" style="width:0%"></div></div>
     </div>
     <div id="p2Panel" class="flex-1 min-w-0">
       <div class="flex items-end justify-between gap-2 flex-row-reverse">
         <div class="text-right">
-          <div id="p2Name" class="font-black text-lg md:text-2xl tracking-wide leading-none">ROMAN REIGNS</div>
-          <div class="text-[11px] md:text-xs text-rose-200 font-bold tracking-widest"><span id="p2Nick">THE TRIBAL CHIEF</span> · <span id="p2Ctrl" class="text-amber-300">CPU</span></div>
+          <div id="p2Name" class="font-black text-base md:text-xl tracking-wide leading-none">ROMAN REIGNS</div>
+          <div class="text-[10px] md:text-[11px] text-rose-200 font-bold tracking-widest"><span id="p2Nick">THE TRIBAL CHIEF</span> · <span id="p2Ctrl" class="text-amber-300">CPU</span></div>
         </div>
         <div id="p2Ready" class="hidden text-fuchsia-300 font-black text-xs md:text-sm readyText">★ FINISHER READY ★</div>
       </div>
-      <div class="flex items-center gap-2 mt-1"><span id="p2HpNum" class="text-sm font-black tabular-nums w-9 text-left text-emerald-300">100</span><div class="bar-shell flex-1 h-4 md:h-5 rounded-md skew-x-6"><div id="p2Health" class="bar-fill hp-p2 ml-auto" style="width:100%"></div></div></div>
-      <div class="bar-shell h-2 rounded mt-1 skew-x-6"><div id="p2Stam" class="bar-fill stam ml-auto" style="width:100%"></div></div>
-      <div class="bar-shell h-2.5 rounded mt-1 skew-x-6"><div id="p2Mom" class="bar-fill mom ml-auto" style="width:0%"></div></div>
+      <div class="flex items-center gap-2 mt-0.5"><span id="p2HpNum" class="text-[13px] font-black tabular-nums w-8 text-left text-emerald-300">100</span><div class="bar-shell flex-1 h-3.5 md:h-4 rounded-md skew-x-6"><div id="p2Health" class="bar-fill hp-p2 ml-auto" style="width:100%"></div></div></div>
+      <div class="bar-shell h-1.5 rounded mt-0.5 skew-x-6"><div id="p2Stam" class="bar-fill stam ml-auto" style="width:100%"></div></div>
+      <div class="bar-shell h-2 rounded mt-0.5 skew-x-6"><div id="p2Mom" class="bar-fill mom ml-auto" style="width:0%"></div></div>
     </div>
   </div>
 
@@ -146,9 +145,9 @@
 
   <!-- Timer below the bar -->
   <div class="flex items-center justify-center w-full">
-    <div class="rounded-lg px-3 py-0.5 text-center shrink-0 bg-white/10 border border-white/15">
-      <div id="timerEl" class="font-black text-2xl md:text-3xl leading-none tabular-nums">3:00</div>
-      <div class="text-[8px] tracking-[.25em] text-zinc-300 font-bold">PIN · KO · TIME</div>
+    <div class="rounded-md px-2.5 py-0.5 shrink-0 bg-white/10 border border-white/15 flex items-baseline gap-1.5 justify-center">
+      <div id="timerEl" class="font-black text-xl md:text-2xl leading-none tabular-nums">3:00</div>
+      <div class="text-[8px] tracking-[.2em] text-zinc-300 font-bold">PIN · KO · TIME</div>
     </div>
   </div>
 
@@ -167,7 +166,7 @@
 
   <!-- Context prompt -->
   <div class="flex flex-col items-center gap-1 w-full pointer-events-none">
-    <div id="prompt" class="hidden glass rounded-full px-5 py-2 font-black text-sm md:text-base text-amber-200 tracking-wide shadow-[0_0_24px_rgba(245,158,11,.35)]"></div>
+    <div id="prompt" class="hidden glass rounded-full px-4 py-1.5 font-black text-sm md:text-base text-amber-200 tracking-wide shadow-[0_0_24px_rgba(245,158,11,.35)]"></div>
   </div>
   </div>
 

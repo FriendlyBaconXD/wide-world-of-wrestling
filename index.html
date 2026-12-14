@@ -320,11 +320,11 @@
 
 <!-- ============================== ARENA MENU ============================== -->
 <section id="arenaScreen" class="screen selBg hidden">
-  <div class="w-full max-w-5xl mx-auto">
+  <div class="w-full max-w-4xl mx-auto">
     <div id="arenaStepLabel" class="text-[10px] font-black tracking-[.4em] text-amber-300">STEP 2 OF 3 · EXHIBITION</div>
     <h2 class="font-black text-3xl md:text-5xl tracking-wide mt-1">PICK YOUR ARENA</h2>
-    <p class="text-zinc-300 text-sm mt-1">60 venues — Australian stadiums plus Wrestlemania 1–42 stadiums. The arena rebuilds live behind this menu.</p>
-    <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-3 mt-4" id="arenaGrid">
+    <p class="text-zinc-300 text-sm mt-1">60 venues — Australian stadiums plus Wrestlemania 1–42 stadiums. Scroll the list; every preview is a screenshot grabbed from the real 3D arena.</p>
+    <div id="arenaList" class="mt-4 flex flex-col gap-2 overflow-y-auto scrollThin pr-1" style="max-height:52vh;min-height:120px">
       <button type="button" class="arenaCard glass rounded-2xl overflow-hidden text-left" data-arena="legends">
         <div style="height:56px;background:linear-gradient(135deg,#0b1023,#1e3a5f 60%,#38bdf8)"></div>
         <div class="p-3.5"><div class="font-black text-lg leading-tight">LEGENDS ARENA</div><div class="text-xs text-zinc-300 mt-1 leading-snug">Classic indoor bowl · the home ring.</div></div>
@@ -350,7 +350,8 @@
         <div class="p-3.5"><div class="font-black text-lg leading-tight">TREASURE BAY STADIUM 🏴‍☠️</div><div class="text-xs text-zinc-300 mt-1 leading-snug">Really big outdoor bowl with a giant pirate ship stage — modelled on the WrestleMania 37 set. Skull sails, cannons and all.</div></div>
       </button>
     </div>
-    <div class="mt-4 flex flex-wrap items-center justify-center gap-3">
+    <div id="arenaPreviewStatus" class="text-[11px] font-bold text-fuchsia-300 mt-1 text-center" style="min-height:16px"></div>
+    <div class="mt-2 flex flex-wrap items-center justify-center gap-3">
       <button type="button" id="btnArenaBack" class="btnGhost rounded-xl px-6 py-3 font-black">← MATCH TYPE</button>
       <button type="button" id="btnToWrestlers" class="btnPrimary rounded-xl px-10 py-3.5 font-black text-lg">CHOOSE WRESTLER ▶</button>
     </div>
@@ -1014,7 +1015,7 @@ function isWmArena(def){ return /^wm\d+$/.test((def&&def.id)||'') || !!(((def&&d
 function floorHeightAt(x,z){
   if(Math.abs(x)<=6.6&&Math.abs(z)<=6.6) return RING_Y;
   if(isWmArena(arenaDef())){ if(z<=-11.5&&z>=-17.2&&Math.abs(x)<=7.6) return 1.25; }
-  else if(z<=-11.5&&z>=-16.4&&Math.abs(x)<=5.3) return 1.25;
+  else if(z<=-11.5&&z>=-17.2&&Math.abs(x)<=6.4) return 1.25;
   if(z<-7.7&&z>=-11.5&&Math.abs(x)<=2.0) return lerp(1.25,0.05,clamp((z+11.5)/3.8,0,1));
   return 0;
 }
@@ -1388,23 +1389,28 @@ function buildLights(def){
 
 function buildStage(def){
   const wm=isWmArena(def);
+  const seed=[...(def.id||def.name||'stage')].reduce((a,c)=>a+c.charCodeAt(0)*7+a,7);
+  const pickN=n=>Math.abs(seed)%n;
+  const palettes=[['#0b1030','#1e1b4b','#701a75'],['#06121f','#0c3a5a','#0e7490'],['#140a06','#7c2d12','#b45309'],['#07130c','#14532d','#15803d'],['#160a1e','#581c87','#a21caf'],['#0a0f2a','#1e3a8a','#2563eb'],['#161616','#991b1b','#dc2626'],['#0b1e1c','#115e59','#14b8a6']];
+  const pal=palettes[pickN(palettes.length)];
+  const bulbColor=[0xffd27d,0xbfe3ff,0xfbcfe8,0xd9f99d,0xfde68a][pickN(5)];
+  const curtainColor=[0x4c0519,0x2e1065,0x042f2e,0x111827,0x571c0f][pickN(5)];
+  const railColor=[0x38bdf8,0xf59e0b,0xf472b6,0x34d399,0xfacc15][pickN(5)];
   const g=new THREE.Group();
-  const stageMat=std(0x1b2233,0.7,0.25), darkMat=std(0x0d1220,0.8);
-  const PW=wm?15:10.4, PD=wm?5.6:4.8, PZ=wm?-14.3:-13.9;
+  const stageMat=std([0x1b2233,0x241b2e,0x1b2e26,0x2e1f16,0x14202e][pickN(5)],0.7,0.25), darkMat=std(0x0d1220,0.8);
+  let PW=wm?15:10.4, PD=wm?5.6:4.8;
+  if(!wm){
+    PW+=[0,0.9,-0.8,1.6,-1.4][pickN(5)];
+    PD+=[0,0.5,-0.4,0.8,-0.6][pickN(5)];
+    if(def.shape==='rect') PW+=1.1; else if(def.shape==='round') PD+=0.7;
+  }
+  const PZ=-11.5-PD/2;
+  const rampW=wm?5.4:3.6+[0,0.5,-0.4,0.9][pickN(4)];
   const plat=new THREE.Mesh(new THREE.BoxGeometry(PW,1.25,PD), stageMat);
   plat.position.set(0,0.625,PZ); plat.castShadow=true; plat.receiveShadow=true; g.add(plat);
-  const stripTex=makeCanvas(1024,80,(gg,w,h)=>{
-    gg.fillStyle='#070b1d'; gg.fillRect(0,0,w,h);
-    gg.textAlign='center';
-    gg.shadowColor='#38bdf8'; gg.shadowBlur=12; gg.fillStyle='#7dd3fc';
-    fitFont(gg,def.led||'★ WIDE WORLD OF WRESTLING LIVE ★',44,w-44);
-    gg.fillText(def.led||'★ WIDE WORLD OF WRESTLING LIVE ★', w/2, 56);
-  });
-  const strip=new THREE.Mesh(new THREE.PlaneGeometry(wm?14:9.6,0.75), new THREE.MeshBasicMaterial({map:stripTex}));
-  strip.position.set(0,0.68,PZ+PD/2+0.03); g.add(strip);
   const screenTex=makeCanvas(1024,512,(gg,w,h)=>{
     const gr=gg.createLinearGradient(0,0,w,h);
-    gr.addColorStop(0,'#0b1030'); gr.addColorStop(0.55,'#1e1b4b'); gr.addColorStop(1,'#701a75');
+    gr.addColorStop(0,pal[0]); gr.addColorStop(0.55,pal[1]); gr.addColorStop(1,pal[2]);
     gg.fillStyle=gr; gg.fillRect(0,0,w,h);
     gg.strokeStyle='rgba(125,211,252,0.55)'; gg.lineWidth=6; gg.strokeRect(18,18,w-36,h-36);
     gg.textAlign='center'; gg.shadowColor='#f59e0b'; gg.shadowBlur=26; gg.fillStyle='#fbbf24';
@@ -1415,17 +1421,44 @@ function buildStage(def){
     gg.shadowBlur=0; gg.fillStyle='#f8fafc'; gg.font='700 34px Arial';
     gg.fillText('★ LIVE TONIGHT ★', w/2, 400);
   });
-  const FW=wm?13.6:9.9, FH=wm?6.4:4.6, FY=wm?4.45:3.5, FZ=wm?-16.9:-16.28;
+  const scaleVar=wm?1:[0.92,1,1.08,1.16,0.85][pickN(5)];
+  const FW=(wm?13.6:9.9)*scaleVar, FH=(wm?6.4:4.6)*scaleVar;
+  const FY=wm?4.45:1.2+FH/2, FZ=wm?-16.9:(PZ-PD/2-0.15);
   const frame=new THREE.Mesh(new THREE.BoxGeometry(FW,FH,0.35), darkMat); frame.position.set(0,FY,FZ); g.add(frame);
   const screen=new THREE.Mesh(new THREE.PlaneGeometry(wm?12.8:9.2,wm?5.6:4.0), new THREE.MeshBasicMaterial({map:screenTex}));
   screen.position.set(0,FY,FZ+0.23); g.add(screen);
   const beamY=FY+FH/2+0.05;
   const beam=new THREE.Mesh(new THREE.BoxGeometry(wm?14.6:10.6,0.4,0.4), stageMat); beam.position.set(0,beamY,FZ+0.38); g.add(beam);
-  const bulbMat=new THREE.MeshBasicMaterial({color:0xffd27d});
+  const bulbMat=new THREE.MeshBasicMaterial({color:bulbColor});
   const bulbN=wm?22:14, bulbSpread=wm?13.6:9.8;
   for(let i=0;i<bulbN;i++){ const b=new THREE.Mesh(new THREE.SphereGeometry(0.09,10,8), bulbMat); b.position.set(-bulbSpread/2+i*(bulbSpread/(bulbN-1)),beamY-0.25,FZ+0.62); g.add(b); }
-  const curtainMat=std(0x4c0519,0.95);
+  const curtainMat=std(curtainColor,0.95);
   [-1,1].forEach(s=>{ const cur=new THREE.Mesh(new THREE.BoxGeometry(1.1,FH-0.2,0.18), curtainMat); cur.position.set(s*(FW/2+0.1),FY-0.2,FZ+0.33); g.add(cur); });
+  if(!wm){
+    const feat=seed%4;
+    if(feat===1){
+      const miniMat=new THREE.MeshBasicMaterial({color:railColor});
+      [-1,1].forEach(s=>{
+        const pyH=FH+0.7, px=s*(FW/2+1.1);
+        const py=new THREE.Mesh(new THREE.BoxGeometry(0.6,pyH,0.6), darkMat);
+        py.position.set(px,pyH/2,FZ+0.45); py.castShadow=true; g.add(py);
+        const ps=new THREE.Mesh(new THREE.PlaneGeometry(0.3,pyH-0.4), miniMat);
+        ps.position.set(px,pyH/2,FZ+0.78); g.add(ps);
+      });
+    } else if(feat===2){
+      const postMat=new THREE.MeshBasicMaterial({color:railColor});
+      [-1,1].forEach(s=>{
+        const px=s*(rampW/2+0.35);
+        const post=new THREE.Mesh(new THREE.BoxGeometry(0.18,1.6,0.18), darkMat);
+        post.position.set(px,2.05,-11.3); g.add(post);
+        const orb=new THREE.Mesh(new THREE.SphereGeometry(0.16,12,10), postMat);
+        orb.position.set(px,2.95,-11.3); g.add(orb);
+      });
+    } else if(feat===3){
+      const trim=new THREE.Mesh(new THREE.BoxGeometry(PW,0.12,0.1), new THREE.MeshBasicMaterial({color:railColor}));
+      trim.position.set(0,1.22,-11.44); g.add(trim);
+    }
+  }
   if(wm){
     const goldMat=new THREE.MeshBasicMaterial({color:0xfbbf24});
     const trim=new THREE.Mesh(new THREE.BoxGeometry(PW,0.14,0.1), goldMat);
@@ -1441,13 +1474,13 @@ function buildStage(def){
     });
   }
   const rampAngle=Math.atan2(1.2,3.8);
-  const ramp=new THREE.Mesh(new THREE.BoxGeometry(wm?5.4:3.6,0.16,4.1), std(0x232b3d,0.65,0.3));
+  const ramp=new THREE.Mesh(new THREE.BoxGeometry(rampW,0.16,4.1), std(0x232b3d,0.65,0.3));
   ramp.position.set(0,0.66,-9.6); ramp.rotation.x=rampAngle; ramp.receiveShadow=true; ramp.castShadow=true; g.add(ramp);
   [-1,1].forEach(s=>{
-    const rail=new THREE.Mesh(new THREE.BoxGeometry(0.12,0.12,4.1), new THREE.MeshBasicMaterial({color:0x38bdf8}));
-    rail.position.set(s*(wm?2.55:1.72),0.84,-9.6); rail.rotation.x=rampAngle; g.add(rail);
+    const rail=new THREE.Mesh(new THREE.BoxGeometry(0.12,0.12,4.1), new THREE.MeshBasicMaterial({color:railColor}));
+    rail.position.set(s*(rampW/2-0.08),0.84,-9.6); rail.rotation.x=rampAngle; g.add(rail);
   });
-  [-1,1].forEach(s=>{ for(let i=0;i<3;i++){ const st=new THREE.Mesh(new THREE.BoxGeometry(1.1,0.22,0.7), stageMat); st.position.set(s*(wm?8.1:5.9),0.28+i*0.34,-11.9+i*0.55); g.add(st); } });
+  [-1,1].forEach(s=>{ for(let i=0;i<3;i++){ const st=new THREE.Mesh(new THREE.BoxGeometry(1.1,0.22,0.7), stageMat); st.position.set(s*(PW/2+0.65),0.28+i*0.34,-11.9+i*0.55); g.add(st); } });
   arenaGroup.add(g);
   return g;
 }
@@ -4310,6 +4343,7 @@ function showScreen(id){
   if(id==='menuScreen'){ phase='menu'; }
   else if(id){ phase='select'; }
   if(id&&id!=='menuScreen'&&id!=='howScreen') syncFlowUI();
+  if(id==='arenaScreen') setTimeout(captureAllArenaThumbs,80);
 }
 function updateCategoryUI(){
   const isTag = matchCategory==='tag';
@@ -4328,20 +4362,88 @@ function updateCategoryUI(){
 function buildArenaCards(){
   const ars=$('arenaSelectRumble');
   if(ars) ars.innerHTML=ARENAS.map(a=>`<option value="${a.id}">${a.name} — ${a.city}</option>`).join('');
-  const grid=$('arenaGrid');
+  const grid=$('arenaList');
   if(!grid) return;
-  grid.innerHTML=ARENAS.map(a=>`<button type="button" class="arenaCard glass rounded-2xl overflow-hidden text-left" data-arena="${a.id}">
-    <div style="height:52px;background:${a.preview||'linear-gradient(135deg,#334155,#64748b)'}"></div>
-    <div class="p-3.5"><div class="font-black text-base leading-tight">${a.name}</div>
-    <div class="text-[10px] font-black tracking-widest text-amber-300">${a.city} · ${a.shape==='rect'?'RECTANGULAR BOWL':a.shape==='round'?'CRICKET OVAL':'AFL OVAL'}${a.track?' · ATHLETICS TRACK':''}</div>
-    <div class="text-xs text-zinc-300 mt-1 leading-snug">${a.desc||''}</div></div>
+  grid.innerHTML=ARENAS.map(a=>`<button type="button" class="arenaCard glass rounded-xl p-2 text-left flex items-center gap-3 w-full" style="flex:0 0 auto" data-arena="${a.id}">
+    <span class="relative shrink-0 rounded-lg overflow-hidden" style="width:118px;height:66px;background:${a.preview||'linear-gradient(135deg,#334155,#64748b)'}">
+      <img class="arenaShot" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:none">
+    </span>
+    <span class="min-w-0 flex-1">
+      <span class="block font-black text-base md:text-lg leading-tight">${a.name}</span>
+      <span class="block text-[10px] font-black tracking-widest text-amber-300 mt-0.5">${a.city} · ${a.shape==='rect'?'RECTANGULAR BOWL':a.shape==='round'?'CRICKET OVAL':'AFL OVAL'}${a.track?' · ATHLETICS TRACK':''}</span>
+      <span class="block text-xs text-zinc-300 mt-0.5 leading-snug line-clamp-2">${a.desc||''}</span>
+    </span>
   </button>`).join('');
   grid.querySelectorAll('.arenaCard').forEach(card=>card.addEventListener('click',()=>{
+    if(arenaThumbsCapturing) return;
     initAudio();
     setArena(card.dataset.arena);
     syncFlowUI();
     playThud('punch');
   }));
+  loadArenaThumbs(); applyArenaThumbs();
+}
+/* Arena preview screenshots: captured live from the 3D scene, cached in localStorage */
+const ARENA_THUMB_KEY='wwwArenaThumbsV3';
+let arenaThumbs={}, arenaThumbsCapturing=false;
+function loadArenaThumbs(){ try{ const raw=localStorage.getItem(ARENA_THUMB_KEY); if(raw) arenaThumbs=JSON.parse(raw)||{}; }catch(e){ arenaThumbs={}; } }
+function saveArenaThumbs(){ try{ localStorage.setItem(ARENA_THUMB_KEY, JSON.stringify(arenaThumbs)); }catch(e){} }
+function applyArenaThumbs(){
+  document.querySelectorAll('#arenaList .arenaCard').forEach(c=>{
+    const t=arenaThumbs[c.dataset.arena]; if(!t) return;
+    const img=c.querySelector('img.arenaShot'); if(img){ img.src=t; img.style.display='block'; }
+  });
+}
+function captureArenaThumb(id){
+  setArena(id);
+  const def=arenaDef();
+  const R=Math.max(def.rx||0,def.rz||0,def.crowdR||12);
+  const d=Math.min(15,Math.max(11,R*0.45));
+  camera.position.set(d*0.68,7.5,d*0.92);
+  camera.lookAt(0,1.4,-4.5);
+  renderer.render(scene,camera);
+  const oc=document.createElement('canvas'); oc.width=320; oc.height=180;
+  const og=oc.getContext('2d'), src=renderer.domElement;
+  const sc=Math.max(320/src.width,180/src.height);
+  og.fillStyle='#0a0f1e'; og.fillRect(0,0,320,180);
+  og.drawImage(src,(320-src.width*sc)/2,(180-src.height*sc)/2,src.width*sc,src.height*sc);
+  return oc.toDataURL('image/jpeg',0.72);
+}
+function captureAllArenaThumbs(){
+  if(arenaThumbsCapturing) return;
+  loadArenaThumbs(); applyArenaThumbs();
+  const missing=ARENAS.map(a=>a.id).filter(id=>!arenaThumbs[id]);
+  const st=$('arenaPreviewStatus');
+  if(!missing.length){ if(st) st.textContent=''; return; }
+  arenaThumbsCapturing=true;
+  const savedId=currentArenaId, listEl=$('arenaList'), nextBtn=$('btnToWrestlers');
+  if(listEl) listEl.classList.add('pointer-events-none','opacity-60');
+  if(nextBtn){ nextBtn.disabled=true; nextBtn.classList.add('opacity-50','pointer-events-none'); }
+  const unblock=()=>{
+    if(listEl) listEl.classList.remove('pointer-events-none','opacity-60');
+    if(nextBtn){ nextBtn.disabled=false; nextBtn.classList.remove('opacity-50','pointer-events-none'); }
+    if(st) st.textContent='';
+  };
+  let i=0;
+  const step=()=>{
+    if(phase==='playing'||phase==='intro'){ arenaThumbsCapturing=false; saveArenaThumbs(); unblock(); return; }
+    const t0=performance.now();
+    while(i<missing.length&&performance.now()-t0<80){
+      const id=missing[i++];
+      try{ arenaThumbs[id]=captureArenaThumb(id); }catch(e){}
+      const img=document.querySelector(`#arenaList .arenaCard[data-arena="${id}"] img.arenaShot`);
+      if(img&&arenaThumbs[id]){ img.src=arenaThumbs[id]; img.style.display='block'; }
+      if(st) st.textContent=`Grabbing arena screenshots… ${i} / ${missing.length}`;
+    }
+    if(i<missing.length) setTimeout(step,25);
+    else{
+      arenaThumbsCapturing=false;
+      setArena(savedId); syncFlowUI(); saveArenaThumbs();
+      unblock();
+      if(listEl) listEl.scrollTop=0;
+    }
+  };
+  step();
 }
 function syncFlowUI(){
   matchCategory = matchType==='tag' ? 'tag' : 'singles';
@@ -4640,7 +4742,7 @@ function wireUI(){
   const btnTypeBack=$('btnTypeBack'); if(btnTypeBack) btnTypeBack.addEventListener('click',()=>{ showScreen('menuScreen'); setDemoFighters(); });
   const btnToArena=$('btnToArena'); if(btnToArena) btnToArena.addEventListener('click',()=>{ arenaFromRumble=false; showScreen('arenaScreen'); });
   const btnArenaBack=$('btnArenaBack'); if(btnArenaBack) btnArenaBack.addEventListener('click',()=>{ showScreen(arenaFromRumble?'rumbleScreen':'matchTypeScreen'); });
-  const btnToWrestlers=$('btnToWrestlers'); if(btnToWrestlers) btnToWrestlers.addEventListener('click',()=>{ flowBack='arenaScreen'; goSelect('cpu'); });
+  const btnToWrestlers=$('btnToWrestlers'); if(btnToWrestlers) btnToWrestlers.addEventListener('click',()=>{ if(arenaThumbsCapturing) return; flowBack='arenaScreen'; goSelect('cpu'); });
   // Royal Rumble flow: its own settings menu → dedicated arena screen → wrestler list
   const btnRumbleBack=$('btnRumbleBack'); if(btnRumbleBack) btnRumbleBack.addEventListener('click',()=>{ showScreen('menuScreen'); setDemoFighters(); });
   const btnStartRumbleSetup=$('btnStartRumbleSetup'); if(btnStartRumbleSetup) btnStartRumbleSetup.addEventListener('click',()=>{

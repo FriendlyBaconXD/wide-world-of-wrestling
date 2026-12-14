@@ -24,7 +24,8 @@ Or unzip a release and open `index.html` in a modern browser with internet acces
   1. **Match Type + Stipulation** — Singles, Triple Threat, Fatal 4-Way, Six-Man/Eight-Man mayhem, or Tag Team (2v2 / 3v3); plus stipulation picker with rule descriptions.
   2. **Arena** — five venue cards; the environment rebuilds live behind the menu as you click.
   3. **Wrestler (list style)** — searchable/sortable roster list (110 names). Click for P1, again for P2/CPU; remaining entrants shuffle with 🎲.
-- **👑 Royal Rumble** — its own settings menu: 30/40/50 entrants, CPU difficulty, entrance interval (3–12s), max active in ring (6–14), then its own dedicated arena screen (all 60 venues), then wrestler select.
+- **👑 Royal Rumble** — its own settings menu: 30/40/50 entrants, CPU difficulty, entrance interval (3–12s), max active in ring (6–14), then its own dedicated arena screen, then wrestler select.
+- **🎟 Arena picker** — a scrolling list of all 60 venues (shared by Exhibition and Royal Rumble), each row showing a real screenshot captured live from the 3D arena (cached after the first visit), name, city, bowl type and description. Picking a row rebuilds that arena live behind the menu.
 - **🤖 All-CPU Demo toggle** (in both the Exhibition match-type menu and the Royal Rumble settings) — every wrestler including entrant #1 is CPU-controlled; sit back and watch. Camera frames the whole brawl.
 - **2P Local Versus (Multiplayer Beta)** — local keyboard multiplayer, 1v1.
 - **Training / Test Dummy** — P2 stands still for move testing.
@@ -51,7 +52,7 @@ Tag variants: **Tornado Tag** (everyone legal, no tags) and **Tag Elimination** 
 
 ## Arenas
 
-Legends Arena (indoor bowl) · The Garden Dome (MSG-style dome + centre-hung scoreboard cube) · Cowboy Dome (giant stadium, 4-sided video board, roof beams) · Sunshine Bowl (open-air sunset stadium, floodlights) · Neon Palace (Vegas-style neon) · **Treasure Bay Stadium** (really big outdoor bowl modelled on the **WrestleMania 37 pirate-ship stage** — full ship hull, masts, skull sails, waving pirate flag, cannons and lanterns; wrestlers enter from its deck). The roster also includes **42 WrestleMania-year stadiums** labelled Wrestlemania 1–42 Stadium, each modelled on that year's venue/set (MSG garden shows, Silverdome, SkyDome, Caesars Palace lot, Astrodome, Superdome, AT&T Stadium, SoFi, the empty PC for WM36, pirate-ship WM37...). Every arena has a stage + entrance ramp: LED backdrop screen with the venue name, marquee bulbs, curtains, and lit ramp rails.
+Legends Arena (indoor bowl) · The Garden Dome (MSG-style dome + centre-hung scoreboard cube) · Cowboy Dome (giant stadium, 4-sided video board, roof beams) · Sunshine Bowl (open-air sunset stadium, floodlights) · Neon Palace (Vegas-style neon) · **Treasure Bay Stadium** (really big outdoor bowl modelled on the **WrestleMania 37 pirate-ship stage** — full ship hull, masts, skull sails, waving pirate flag, cannons and lanterns; wrestlers enter from its deck). The roster also includes **42 WrestleMania-year stadiums** labelled Wrestlemania 1–42 Stadium, each modelled on that year's venue/set (MSG garden shows, Silverdome, SkyDome, Caesars Palace lot, Astrodome, Superdome, AT&T Stadium, SoFi, the empty PC for WM36, pirate-ship WM37...). Every arena has its own unique stage build (seeded per-arena variations in platform/screen size, screen palette, bulb/curtain/rail colours, ramp width, and extra features like mini-pylons or ramp light posts; WrestleMania stadiums get oversized grand stages with gold light pylons, WM37 the pirate ship) + entrance ramp: LED backdrop screen with the venue name, marquee bulbs, curtains, and lit ramp rails.
 
 ## Controls
 

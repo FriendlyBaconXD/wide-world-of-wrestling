@@ -68,9 +68,9 @@
   input[type=checkbox] { accent-color:#f59e0b; width:15px; height:15px; }
   .testBtn { font-size:12px; font-weight:700; padding:6px 12px; min-height:32px; border-radius:7px; background:rgba(255,255,255,.08); border:1px solid rgba(255,255,255,.2); display:inline-flex; align-items:center; justify-content:center; text-align:center; line-height:1.15; }
   .bar-shell { box-shadow: inset 0 1px 3px rgba(0,0,0,.65), 0 1px 0 rgba(255,255,255,.08); }
-  #commPlayText, #commColorText { font-size:14px; line-height:1.3; min-height:26px; min-width:0; display:flex; align-items:center; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  #commPlayText, #commColorText { font-size:14px; line-height:1.3; min-height:26px; min-width:0; display:flex; align-items:center; justify-content:center; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
   #prompt { min-width:min(440px,82vw); text-align:center; }
-  #ticker { display:flex; align-items:center; justify-content:flex-start; min-height:26px; }
+  #ticker { display:flex; align-items:center; justify-content:center; min-height:26px; text-align:center; }
   .testHead { font-family:'Barlow Condensed',Impact,sans-serif; font-style:italic; font-size:12px; font-weight:800; letter-spacing:.18em; color:#fbbf24; border-bottom:1px solid rgba(255,255,255,.14); padding-bottom:3px; margin:12px 0 7px; }
   #testState { background:rgba(0,0,0,.38); border:1px solid rgba(255,255,255,.1); border-radius:8px; padding:7px 9px; font-size:11px !important; line-height:1.55 !important; }
   .testBtn:hover { background:rgba(255,255,255,.18); }
@@ -91,14 +91,35 @@
 
 <!-- ============================== HUD ============================== -->
 <div id="hud" class="fixed inset-0 z-30 pointer-events-none hidden">
-  <!-- Top fight bars -->
-  <div class="absolute top-0 left-0 right-0 p-3 md:p-4 flex items-start gap-3">
-    <!-- P1 -->
-    <div class="flex-1 max-w-[460px]">
+
+  <!-- Bottom-centre match info stack -->
+  <div class="absolute bottom-3 left-1/2 -translate-x-1/2 w-[min(920px,96vw)] pointer-events-none flex flex-col items-stretch gap-1.5 rounded-xl px-4 py-2" style="z-index:31;background:rgba(0,0,0,.2);border:1px solid rgba(255,255,255,.18);box-shadow:0 12px 36px rgba(0,0,0,.45)">
+
+  <!-- Commentary booth -->
+  <div class="w-full pointer-events-none flex flex-col items-center gap-1">
+    <div id="commPlay" class="hidden items-center justify-center gap-2 w-full max-w-[94%]">
+      <span class="commTag" style="background:linear-gradient(180deg,#ef4444,#991b1b)">COLE</span>
+      <div id="commPlayText" class="glass rounded-xl px-3 py-1.5 text-sm font-semibold flex-1 min-w-0 leading-snug text-center"></div>
+    </div>
+    <div id="commColor" class="hidden items-center justify-center gap-2 w-full max-w-[94%]">
+      <span class="commTag" style="background:linear-gradient(180deg,#3b82f6,#1d4ed8)">GRAVES</span>
+      <div id="commColorText" class="glass rounded-xl px-3 py-1.5 text-sm font-semibold flex-1 min-w-0 leading-snug text-center"></div>
+    </div>
+  </div>
+
+  <!-- Mode label between commentary and the health bars -->
+  <div class="w-full text-center leading-tight pointer-events-none">
+    <div id="modeLabel" class="text-[11px] md:text-xs font-extrabold tracking-widest text-amber-300 whitespace-nowrap text-center">EXHIBITION 1V1</div>
+    <div id="diffLabel" class="text-[10px] tracking-widest text-zinc-300 whitespace-nowrap text-center">NORMAL CPU</div>
+  </div>
+
+  <!-- Main wrestler bar -->
+  <div class="flex items-start gap-3 w-full">
+    <div class="flex-1 min-w-0">
       <div class="flex items-end justify-between gap-2">
         <div>
-          <div id="p1Name" class="font-black text-lg md:text-2xl tracking-wide drop-shadow-[0_2px_0_rgba(0,0,0,.8)] leading-none">JAX STRONG</div>
-          <div class="text-[11px] md:text-xs text-sky-200 font-bold tracking-widest"><span id="p1Nick">THE ICON</span> · <span id="p1Ctrl" class="text-amber-300">P1 HUMAN</span></div>
+          <div id="p1Name" class="font-black text-lg md:text-2xl tracking-wide leading-none">JOHN CENA</div>
+          <div class="text-[11px] md:text-xs text-sky-200 font-bold tracking-widest"><span id="p1Nick">THE CHAMP</span> · <span id="p1Ctrl" class="text-amber-300">P1 HUMAN</span></div>
         </div>
         <div id="p1Ready" class="hidden text-fuchsia-300 font-black text-xs md:text-sm readyText">★ FINISHER READY [U] ★</div>
       </div>
@@ -106,12 +127,11 @@
       <div class="bar-shell h-2 rounded mt-1 -skew-x-6"><div id="p1Stam" class="bar-fill stam" style="width:100%"></div></div>
       <div class="bar-shell h-2.5 rounded mt-1 -skew-x-6"><div id="p1Mom" class="bar-fill mom" style="width:0%"></div></div>
     </div>
-    <!-- P2 -->
-    <div id="p2Panel" class="flex-1 max-w-[460px]">
+    <div id="p2Panel" class="flex-1 min-w-0">
       <div class="flex items-end justify-between gap-2 flex-row-reverse">
         <div class="text-right">
-          <div id="p2Name" class="font-black text-lg md:text-2xl tracking-wide drop-shadow-[0_2px_0_rgba(0,0,0,.8)] leading-none">REX ROMANO</div>
-          <div class="text-[11px] md:text-xs text-rose-200 font-bold tracking-widest"><span id="p2Nick">THE TRIBAL KING</span> · <span id="p2Ctrl" class="text-amber-300">CPU</span></div>
+          <div id="p2Name" class="font-black text-lg md:text-2xl tracking-wide leading-none">ROMAN REIGNS</div>
+          <div class="text-[11px] md:text-xs text-rose-200 font-bold tracking-widest"><span id="p2Nick">THE TRIBAL CHIEF</span> · <span id="p2Ctrl" class="text-amber-300">CPU</span></div>
         </div>
         <div id="p2Ready" class="hidden text-fuchsia-300 font-black text-xs md:text-sm readyText">★ FINISHER READY ★</div>
       </div>
@@ -121,39 +141,28 @@
     </div>
   </div>
 
-  <!-- Multi-wrestler entrant bars (3+) -->
-  <div id="multiHud" class="hidden absolute top-[188px] inset-x-2 md:inset-x-4 flex flex-wrap justify-center gap-1.5 pointer-events-none"></div>
+  <!-- Multi-wrestler entrant chips (3+) -->
+  <div id="multiHud" class="hidden w-full flex flex-wrap justify-center gap-1.5 pointer-events-none"></div>
 
-  <!-- Bottom-centre match info stack -->
-  <div class="absolute bottom-3 left-1/2 -translate-x-1/2 w-[min(920px,96vw)] pointer-events-none flex flex-col items-stretch gap-1.5 rounded-xl px-4 py-2" style="z-index:31;background:#000000;border:1px solid rgba(255,255,255,.18);box-shadow:0 12px 36px rgba(0,0,0,.75)">
-    <div class="flex items-center gap-3 w-full">
-      <div class="rounded-lg px-2.5 py-0.5 text-center shrink-0 bg-white/10 border border-white/15">
-        <div id="timerEl" class="font-black text-2xl md:text-3xl leading-none tabular-nums">3:00</div>
-        <div class="text-[8px] tracking-[.25em] text-zinc-300 font-bold">PIN · KO · TIME</div>
-      </div>
-      <div class="text-left leading-tight shrink-0">
-        <div id="modeLabel" class="text-[11px] font-extrabold tracking-widest text-amber-300 whitespace-nowrap">EXHIBITION 1V1</div>
-        <div id="diffLabel" class="text-[11px] tracking-widest text-zinc-300 whitespace-nowrap">NORMAL CPU</div>
-      </div>
-      <div class="flex gap-1.5 pointer-events-auto shrink-0">
-        <button type="button" id="btnCamHud" class="testBtn" title="Cycle camera (C)">📷 Cam</button>
-        <button type="button" id="btnMuteHud" class="testBtn" title="Mute (M)">🔊 Sound</button>
-        <button type="button" id="btnPauseHud" class="testBtn" title="Pause (Esc / P)">⏸ Pause</button>
-        <button type="button" id="btnTestHud" class="testBtn !bg-amber-500/90 !text-black font-black" title="Toggle Test Lab (`)">🧪 TEST LAB (`)</button>
-      </div>
-      <div id="ticker" class="flex-1 min-w-0 text-[11px] md:text-xs font-bold text-amber-200 bg-white/5 rounded-full px-3 py-1 opacity-0 transition-opacity duration-300 whitespace-nowrap overflow-hidden text-ellipsis text-left"></div>
+  <!-- Timer below the bar -->
+  <div class="flex items-center justify-center w-full">
+    <div class="rounded-lg px-3 py-0.5 text-center shrink-0 bg-white/10 border border-white/15">
+      <div id="timerEl" class="font-black text-2xl md:text-3xl leading-none tabular-nums">3:00</div>
+      <div class="text-[8px] tracking-[.25em] text-zinc-300 font-bold">PIN · KO · TIME</div>
     </div>
+  </div>
 
-  <!-- Commentary booth -->
-  <div class="w-full pointer-events-none flex flex-row gap-2">
-    <div id="commPlay" class="hidden items-start gap-2 flex-1 min-w-0">
-      <span class="commTag" style="background:linear-gradient(180deg,#ef4444,#991b1b)">COLE</span>
-      <div id="commPlayText" class="glass rounded-r-xl rounded-bl-xl px-3 py-1.5 text-sm font-semibold flex-1 leading-snug"></div>
-    </div>
-    <div id="commColor" class="hidden items-start gap-2 flex-row-reverse flex-1 min-w-0">
-      <span class="commTag" style="background:linear-gradient(180deg,#3b82f6,#1d4ed8)">GRAVES</span>
-      <div id="commColorText" class="glass rounded-l-xl rounded-br-xl px-3 py-1.5 text-sm font-semibold flex-1 leading-snug text-right"></div>
-    </div>
+  <!-- Announcer ticker (own centred row, collapsed when hidden so it can't push the buttons off-centre) -->
+  <div id="tickerRow" class="justify-center w-full pointer-events-none" style="display:none">
+    <div id="ticker" class="min-w-0 max-w-[92%] text-[11px] md:text-xs font-bold text-amber-200 bg-white/5 rounded-full px-3 py-1 opacity-0 transition-opacity duration-300 whitespace-nowrap overflow-hidden text-ellipsis text-center"></div>
+  </div>
+
+  <!-- Options along the bottom of the box -->
+  <div class="flex items-center justify-center gap-1.5 w-full pointer-events-auto">
+    <button type="button" id="btnCamHud" class="testBtn shrink-0" title="Cycle camera (C)">📷 Cam</button>
+    <button type="button" id="btnMuteHud" class="testBtn shrink-0" title="Mute (M)">🔊 Sound</button>
+    <button type="button" id="btnPauseHud" class="testBtn shrink-0" title="Pause (Esc / P)">⏸ Pause</button>
+    <button type="button" id="btnTestHud" class="testBtn !bg-amber-500/90 !text-black font-black shrink-0" title="Toggle Test Lab (`)">🧪 TEST LAB (`)</button>
   </div>
 
   <!-- Context prompt -->
@@ -197,7 +206,7 @@
 <div id="pinCount"></div>
 
 <!-- Intro splash -->
-<div id="splash" class="fixed inset-x-0 bottom-[16%] z-[32] pointer-events-none text-center hidden">
+<div id="splash" class="fixed inset-x-0 top-[15%] z-[32] pointer-events-none text-center hidden">
   <div id="splashTitle" class="font-black text-3xl md:text-6xl tracking-wide drop-shadow-[0_4px_0_rgba(0,0,0,.85)]">JAX STRONG <span class="text-amber-400">vs</span> REX ROMANO</div>
   <div id="splashSub" class="mt-1 font-bold tracking-[.3em] text-xs md:text-sm text-zinc-200">EXHIBITION · NORMAL CPU</div>
 </div>
@@ -810,7 +819,7 @@ const MOM_GAIN = { punch:6, kick:9, grapple:14, finisherHit:10, takendmg:0.45, t
 const $ = id=>document.getElementById(id);
 const els = {};
 ['hud','p1Name','p1Nick','p1Ctrl','p1Health','p1Stam','p1Mom','p1Ready','p2Name','p2Nick','p2Ctrl','p2Health','p2Stam','p2Mom','p2Ready',
- 'timerEl','modeLabel','diffLabel','ticker','prompt','announce','pinCount','splash','splashTitle','splashSub',
+ 'timerEl','modeLabel','diffLabel','ticker','tickerRow','prompt','announce','pinCount','splash','splashTitle','splashSub',
  'menuScreen','selectScreen','howScreen','pauseScreen','endScreen','rosterGrid','stepLabel','previewP1','previewP2','modeSelectLabel',
  'timeSelect','meterSelect','endTitle','endSub','endMethod','endStats','testPanel','testFps','testState','slowmoRange','slowmoVal','selfTestOut',
  'p2Panel','multiHud','entrantsLine','stipSelect','stipDesc','rosterSearch','rosterCount','rosterSort','arenaSelect','padStatus','commPlay','commColor','commPlayText','commColorText','p1HpNum','p2HpNum']
@@ -2383,6 +2392,7 @@ function addMomentum(w,amt){
 
 function setTicker(text){
   els.ticker.textContent=text; els.ticker.style.opacity='1'; tickerUntil=performance.now()+3200;
+  if(els.tickerRow) els.tickerRow.style.display='flex';
 }
 let speechCd={};
 function announce(text,color='#fbbf24',size=null){
@@ -4189,7 +4199,10 @@ function updateHud(force){
     const gp0=padState(0), gp1=padState(1);
     els.padStatus.textContent = gp0 ? `🎮 ${(gp0.id||'Gamepad').slice(0,30)} · P1 pad ready${gp1?' · P2 pad ready':''}` : '🎮 No gamepad detected — connect & press any button';
   }
-  if(performance.now()>tickerUntil) els.ticker.style.opacity='0';
+  if(performance.now()>tickerUntil && els.ticker.style.opacity!=='0'){
+    els.ticker.style.opacity='0';
+    setTimeout(()=>{ if(performance.now()>tickerUntil && els.tickerRow) els.tickerRow.style.display='none'; },320);
+  }
   if(pendingComm&&performance.now()>=commCdUntil){ const pc=pendingComm; pendingComm=null; sayComm(pc.kind,pc.data,pc.priority); }
   updatePrompt(a,b);
 }

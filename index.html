@@ -100,18 +100,6 @@
       <div class="bar-shell h-2 rounded mt-1 -skew-x-6"><div id="p1Stam" class="bar-fill stam" style="width:100%"></div></div>
       <div class="bar-shell h-2.5 rounded mt-1 -skew-x-6"><div id="p1Mom" class="bar-fill mom" style="width:0%"></div></div>
     </div>
-    <!-- Timer -->
-    <div class="shrink-0 flex flex-col items-center w-[110px] md:w-[150px]">
-      <div class="glass rounded-xl px-3 py-1.5 text-center min-w-[92px]">
-        <div id="timerEl" class="font-black text-2xl md:text-3xl leading-none tabular-nums">3:00</div>
-        <div class="text-[9px] tracking-[.25em] text-zinc-300 font-bold mt-0.5">PIN · KO · TIME</div>
-      </div>
-      <div class="text-center mt-1">
-        <div id="modeLabel" class="text-[10px] font-extrabold tracking-widest text-amber-300">EXHIBITION 1V1</div>
-        <div id="diffLabel" class="text-[10px] tracking-widest text-zinc-300">NORMAL CPU</div>
-      </div>
-      <div id="ticker" class="mt-1 text-[11px] md:text-xs font-bold text-amber-200 bg-black/50 rounded-full px-3 py-1 opacity-0 transition-opacity duration-300 whitespace-nowrap max-w-[46vw] overflow-hidden text-ellipsis"></div>
-    </div>
     <!-- P2 -->
     <div id="p2Panel" class="flex-1 max-w-[460px]">
       <div class="flex items-end justify-between gap-2 flex-row-reverse">
@@ -130,16 +118,28 @@
   <!-- Multi-wrestler entrant bars (3+) -->
   <div id="multiHud" class="hidden absolute top-[188px] inset-x-2 md:inset-x-4 flex flex-wrap justify-center gap-1.5 pointer-events-none"></div>
 
-  <!-- Top-right utility buttons -->
-  <div class="absolute top-[150px] left-1/2 -translate-x-1/2 flex gap-1.5 pointer-events-auto">
-    <button type="button" id="btnCamHud" class="testBtn" title="Cycle camera (C)">📷 Cam</button>
-    <button type="button" id="btnMuteHud" class="testBtn" title="Mute (M)">🔊 Sound</button>
-    <button type="button" id="btnPauseHud" class="testBtn" title="Pause (Esc / P)">⏸ Pause</button>
-    <button type="button" id="btnTestHud" class="testBtn !bg-amber-500/90 !text-black font-black" title="Toggle Test Lab (`)">🧪 TEST LAB (`)</button>
-  </div>
+  <!-- Bottom-centre match info stack -->
+  <div class="absolute bottom-3 left-1/2 -translate-x-1/2 w-[min(680px,94vw)] pointer-events-none flex flex-col items-center gap-1.5" style="z-index:31">
+    <div class="flex items-center gap-2.5">
+      <div class="glass rounded-xl px-3 py-1 text-center min-w-[92px]">
+        <div id="timerEl" class="font-black text-2xl md:text-3xl leading-none tabular-nums">3:00</div>
+        <div class="text-[9px] tracking-[.25em] text-zinc-300 font-bold mt-0.5">PIN · KO · TIME</div>
+      </div>
+      <div class="text-left leading-tight">
+        <div id="modeLabel" class="text-[11px] font-extrabold tracking-widest text-amber-300">EXHIBITION 1V1</div>
+        <div id="diffLabel" class="text-[11px] tracking-widest text-zinc-300">NORMAL CPU</div>
+      </div>
+    </div>
+    <div class="flex gap-1.5 pointer-events-auto">
+      <button type="button" id="btnCamHud" class="testBtn" title="Cycle camera (C)">📷 Cam</button>
+      <button type="button" id="btnMuteHud" class="testBtn" title="Mute (M)">🔊 Sound</button>
+      <button type="button" id="btnPauseHud" class="testBtn" title="Pause (Esc / P)">⏸ Pause</button>
+      <button type="button" id="btnTestHud" class="testBtn !bg-amber-500/90 !text-black font-black" title="Toggle Test Lab (`)">🧪 TEST LAB (`)</button>
+    </div>
+    <div id="ticker" class="text-[11px] md:text-xs font-bold text-amber-200 bg-black/50 rounded-full px-3 py-1 opacity-0 transition-opacity duration-300 whitespace-nowrap max-w-[92%] overflow-hidden text-ellipsis"></div>
 
   <!-- Commentary booth -->
-  <div class="absolute bottom-[94px] left-1/2 -translate-x-1/2 w-[min(640px,92vw)] pointer-events-none flex flex-col gap-1" style="z-index:31">
+  <div class="w-full pointer-events-none flex flex-col gap-1">
     <div id="commPlay" class="hidden items-start gap-2">
       <span class="commTag" style="background:linear-gradient(180deg,#ef4444,#991b1b)">COLE</span>
       <div id="commPlayText" class="glass rounded-r-xl rounded-bl-xl px-3 py-1.5 text-sm font-semibold flex-1 leading-snug"></div>
@@ -151,8 +151,9 @@
   </div>
 
   <!-- Context prompt -->
-  <div class="absolute bottom-4 left-1/2 -translate-x-1/2 flex flex-col items-center gap-1 w-full px-4 pointer-events-none">
+  <div class="flex flex-col items-center gap-1 w-full pointer-events-none">
     <div id="prompt" class="hidden glass rounded-full px-5 py-2 font-black text-sm md:text-base text-amber-200 tracking-wide shadow-[0_0_24px_rgba(245,158,11,.35)]"></div>
+  </div>
   </div>
 
   <!-- Test Lab -->

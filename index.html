@@ -3790,7 +3790,7 @@ function buildEntrantChips(){
   els.multiHud.innerHTML=chipList.map(({w,i})=>`
     <div class="rounded-lg px-2 py-1.5 w-[164px] shrink-0" style="background:rgba(0,0,0,.78);border:1px solid rgba(255,255,255,.14);transform:skewX(-7deg)">
       <div class="flex justify-between items-center gap-1">
-        <span class="text-[11px] font-black truncate" style="color:${matchType==='tag'?(i%2===0?'#7dd3fc':'#fda4af'):(i===0?'#7dd3fc':i===1?'#fda4af':'#e5e7eb')}">${i+1}. ${w.def.name}</span>
+        <span class="text-[11px] font-black truncate" style="color:${matchType==='tag'?(i%2===0?'#7dd3fc':'#fda4af'):(i===0?'#7dd3fc':i===1?'#fda4af':'#e5e7eb')}">${w.def.name}</span>
         <span id="chipStatus${i}" class="text-[9px] font-black text-zinc-300 shrink-0"></span>
       </div>
       <div class="h-2.5 rounded-full mt-1 overflow-hidden" style="background:rgba(255,255,255,.12)"><div id="chipHp${i}" class="h-full rounded-full" style="width:100%;background:#22c55e"></div></div>

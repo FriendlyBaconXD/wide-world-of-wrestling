@@ -13,6 +13,8 @@
   #p1Name, #p2Name { font-family:'Barlow Condensed', Impact, sans-serif; font-style:italic; text-transform:uppercase; font-size:1.3em; letter-spacing:.02em; display:inline-block; padding:1px 18px 1px 10px; background:linear-gradient(90deg, rgba(0,0,0,.72), rgba(0,0,0,.25) 75%, transparent); clip-path:polygon(0 0, 100% 0, calc(100% - 14px) 100%, 0 100%); }
   #p2Name { padding:1px 10px 1px 18px; background:linear-gradient(270deg, rgba(0,0,0,.72), rgba(0,0,0,.25) 75%, transparent); clip-path:polygon(14px 0, 100% 0, 100% 100%, 0 100%); }
   .bar-shell::after { content:''; position:absolute; inset:0; background:repeating-linear-gradient(90deg, transparent 0 22px, rgba(0,0,0,.38) 22px 24px); pointer-events:none; }
+  .commTag { font-family:'Barlow Condensed',Impact,sans-serif; font-style:italic; font-weight:800; font-size:12px; letter-spacing:.08em; color:#fff; padding:3px 10px; height:fit-content; clip-path:polygon(6px 0,100% 0,calc(100% - 6px) 100%,0 100%); text-shadow:0 1px 2px rgba(0,0,0,.6); }
+  #commPlay, #commColor { transition:opacity .6s ease; }
   .typeCard, .arenaCard, .stipCard { clip-path: polygon(14px 0, 100% 0, 100% calc(100% - 14px), calc(100% - 14px) 100%, 0 100%, 0 14px); }
   .screen h2 { border-left:6px solid #dc2626; padding-left:14px; }
   #scene canvas { display:block; }
@@ -39,8 +41,8 @@
   @keyframes pinPop { 0%{opacity:0; transform:translate(-50%,-50%) scale(2.4)} 25%{opacity:1; transform:translate(-50%,-50%) scale(.92)} 45%{transform:translate(-50%,-50%) scale(1.08)} 100%{opacity:1; transform:translate(-50%,-50%) scale(1)} }
   .titleGrad { background: linear-gradient(180deg,#ffffff 18%,#fecaca 42%,#ef4444 72%,#7f1d1d); -webkit-background-clip:text; background-clip:text; color:transparent; filter: drop-shadow(0 4px 0 rgba(0,0,0,.6)) drop-shadow(0 0 26px rgba(220,38,38,.4)); }
   .screen { position:fixed; inset:0; z-index:40; display:flex; align-items:center; justify-content:center; overflow-y:auto; padding:20px; }
-  .menuBg { background: linear-gradient(180deg, rgba(3,4,12,.62) 0%, rgba(3,4,12,.35) 42%, rgba(3,4,12,.82) 100%); }
-  .selBg { background: linear-gradient(180deg, rgba(3,4,12,.78), rgba(3,4,12,.88)); }
+  .menuBg { background: radial-gradient(ellipse at 25% 12%, #15151f 0%, #000000 58%); }
+  .selBg { background: radial-gradient(ellipse at 25% 12%, #15151f 0%, #000000 58%); }
   .btnPrimary { background: linear-gradient(180deg,#ef4444,#991b1b); border:1px solid #fca5a5; box-shadow:0 6px 0 #450a0a, 0 14px 30px rgba(0,0,0,.55); transition: transform .08s, filter .15s; clip-path: polygon(12px 0, 100% 0, calc(100% - 12px) 100%, 0 100%); font-family:'Barlow Condensed', Impact, sans-serif; font-style:italic; text-transform:uppercase; letter-spacing:.05em; }
   .btnPrimary:hover { filter:brightness(1.15); transform:translateY(-1px); }
   .btnPrimary:active { transform:translateY(4px); box-shadow:0 2px 0 #450a0a; }
@@ -141,6 +143,18 @@
     <div id="padStatus" class="text-zinc-500">🎮 No gamepad detected — connect &amp; press any button</div>
   </div>
 
+  <!-- Commentary booth -->
+  <div class="absolute bottom-[94px] left-1/2 -translate-x-1/2 w-[min(640px,92vw)] pointer-events-none flex flex-col gap-1" style="z-index:31">
+    <div id="commPlay" class="hidden items-start gap-2">
+      <span class="commTag" style="background:linear-gradient(180deg,#ef4444,#991b1b)">COLE</span>
+      <div id="commPlayText" class="glass rounded-r-xl rounded-bl-xl px-3 py-1.5 text-sm font-semibold flex-1 leading-snug"></div>
+    </div>
+    <div id="commColor" class="hidden items-start gap-2 flex-row-reverse">
+      <span class="commTag" style="background:linear-gradient(180deg,#3b82f6,#1d4ed8)">GRAVES</span>
+      <div id="commColorText" class="glass rounded-l-xl rounded-br-xl px-3 py-1.5 text-sm font-semibold flex-1 leading-snug text-right"></div>
+    </div>
+  </div>
+
   <!-- Context prompt -->
   <div class="absolute bottom-4 left-1/2 -translate-x-1/2 flex flex-col items-center gap-1 w-full px-4 pointer-events-none">
     <div id="prompt" class="hidden glass rounded-full px-5 py-2 font-black text-sm md:text-base text-amber-200 tracking-wide shadow-[0_0_24px_rgba(245,158,11,.35)]"></div>
@@ -166,6 +180,7 @@
       </div>
       <label class="flex items-center gap-2 mt-2.5 text-xs cursor-pointer"><input type="checkbox" id="chkForceDummy"> Force P2 = training dummy</label>
       <label class="flex items-center gap-2 mt-1.5 text-xs cursor-pointer"><input type="checkbox" id="chkRanges"> Show attack ranges</label>
+      <label class="flex items-center gap-2 mt-1.5 text-xs cursor-pointer"><input type="checkbox" id="chkCommVoice"> Commentary voice (browser TTS)</label>
       <div class="mt-2 text-xs flex items-center justify-between"><span>Slow-motion</span><span id="slowmoVal" class="font-mono text-amber-200">1.00×</span></div>
       <input id="slowmoRange" type="range" min="0.25" max="1.5" step="0.25" value="1" class="w-full">
       <button type="button" id="btnSelfTest" class="testBtn w-full mt-2 !bg-sky-600/80 font-bold">Run code self-tests</button>
@@ -253,6 +268,18 @@
         <div class="font-black text-xl">SIX-MAN TAG 👥👥</div><div class="text-[10px] font-black tracking-widest text-sky-300 mt-0.5">3V3 · TWO PARTNERS</div>
         <div class="text-xs text-zinc-300 mt-1.5 leading-snug">Full six-person tag warfare — anchor the team, tag smart, survive the chaos.</div>
       </button>
+      <button type="button" class="typeCard glass rounded-2xl p-4 text-left" data-mt="tag" data-count="4" data-teamsize="2" data-tagmode="tornado">
+        <div class="font-black text-xl">TORNADO TAG 🌪️</div><div class="text-[10px] font-black tracking-widest text-rose-300 mt-0.5">2V2 · NO TAGS NEEDED</div>
+        <div class="text-xs text-zinc-300 mt-1.5 leading-snug">All four legal at once — pure bedlam. First pin/KO wins.</div>
+      </button>
+      <button type="button" class="typeCard glass rounded-2xl p-4 text-left" data-mt="tag" data-count="6" data-teamsize="3" data-tagmode="tornado">
+        <div class="font-black text-xl">TORNADO SIX-MAN 🌪️</div><div class="text-[10px] font-black tracking-widest text-rose-300 mt-0.5">3V3 · EVERYONE LEGAL</div>
+        <div class="text-xs text-zinc-300 mt-1.5 leading-snug">Six wrestlers, no tags, no mercy. First pin/KO wins it.</div>
+      </button>
+      <button type="button" class="typeCard glass rounded-2xl p-4 text-left" data-mt="tag" data-count="4" data-teamsize="2" data-tagmode="elimination">
+        <div class="font-black text-xl">TAG ELIMINATION 💀</div><div class="text-[10px] font-black tracking-widest text-rose-300 mt-0.5">2V2 · LOSE A MAN, FIGHT ON ALONE</div>
+        <div class="text-xs text-zinc-300 mt-1.5 leading-snug">Pinned or KO'd wrestlers are eliminated — the partner fights on solo. Wipe the team to win.</div>
+      </button>
     </div>
     <div class="mt-5">
       <div class="text-[11px] font-black tracking-widest text-zinc-300 mb-2">STIPULATION</div>
@@ -263,6 +290,8 @@
         <button type="button" class="stipCard glass rounded-xl p-3 text-left" data-stip="nodq"><div class="font-black">NO DQ · WEAPONS</div><div class="text-[10px] text-zinc-400 mt-0.5">Chairs &amp; sticks at ringside</div></button>
         <button type="button" class="stipCard glass rounded-xl p-3 text-left" data-stip="cage"><div class="font-black">STEEL CAGE</div><div class="text-[10px] text-zinc-400 mt-0.5">Pin/KO or climb out</div></button>
         <button type="button" class="stipCard glass rounded-xl p-3 text-left" data-stip="ironman"><div class="font-black">IRON MAN</div><div class="text-[10px] text-zinc-400 mt-0.5">Most falls wins</div></button>
+        <button type="button" class="stipCard glass rounded-xl p-3 text-left" data-stip="ladder"><div class="font-black">🪜 LADDER MATCH</div><div class="text-[10px] text-zinc-400 mt-0.5">Climb &amp; grab the title</div></button>
+        <button type="button" class="stipCard glass rounded-xl p-3 text-left" data-stip="tlc"><div class="font-black">🪑 TLC</div><div class="text-[10px] text-zinc-400 mt-0.5">Tables · Ladders · Chairs</div></button>
       </div>
       <div id="stipDesc" class="mt-2 text-sm text-amber-100/90 font-semibold">Standard rules: first pinfall or KO wins.</div>
       <button type="button" class="allCpuBtn btnGhost rounded-xl px-5 py-2.5 font-black text-sm mt-3">🤖 ALL-CPU MATCH — watch the wrestlers fight (no human controls)</button>
@@ -422,7 +451,7 @@
 </section>
 
 <!-- ============================== HOW TO ============================== -->
-<section id="howScreen" class="screen hidden" style="z-index:60; background:rgba(2,3,10,.82)">
+<section id="howScreen" class="screen hidden" style="z-index:60; background:#000000">
   <div class="glass rounded-2xl max-w-3xl w-full p-5 md:p-7 max-h-[92vh] overflow-y-auto scrollThin">
     <div class="flex items-start justify-between gap-3">
       <div><h3 class="font-black text-2xl">HOW TO PLAY</h3><p class="text-sm text-zinc-300 mt-1">Win by <b class="text-amber-300">pinfall</b> — knock your opponent down, press the pin key beside them and survive the 3-count — or by <b class="text-amber-300">KO</b> when their health empties.</p></div>
@@ -742,9 +771,9 @@ while(_generated.length<82&&_attempts++<6000){
 ROSTER.push(..._generated);
 
 const DIFF = {
-  Easy:   { aiDamage:0.78, think:[0.85,1.35], aggression:0.65, kickoutBonus: 0.15, dodgeChance:0.10, label:'EASY CPU' },
-  Normal: { aiDamage:1.0,  think:[0.55,1.0],  aggression:0.85, kickoutBonus: 0.0,  dodgeChance:0.28, label:'NORMAL CPU' },
-  Hard:   { aiDamage:1.15, think:[0.35,0.7],  aggression:1.0,  kickoutBonus:-0.12, dodgeChance:0.45, label:'HARD CPU' },
+  Easy:   { aiDamage:0.78, think:[1.15,1.8], aggression:0.65, kickoutBonus: 0.15, dodgeChance:0.10, label:'EASY CPU' },
+  Normal: { aiDamage:1.0,  think:[0.75,1.35],  aggression:0.85, kickoutBonus: 0.0,  dodgeChance:0.28, label:'NORMAL CPU' },
+  Hard:   { aiDamage:1.15, think:[0.5,0.95],  aggression:1.0,  kickoutBonus:-0.12, dodgeChance:0.45, label:'HARD CPU' },
 };
 
 /* ---------------- Damage model (pure functions, self-tested) ---------------- */
@@ -762,7 +791,7 @@ const els = {};
  'timerEl','modeLabel','diffLabel','ticker','prompt','announce','pinCount','splash','splashTitle','splashSub',
  'menuScreen','selectScreen','howScreen','pauseScreen','endScreen','rosterGrid','stepLabel','previewP1','previewP2','modeSelectLabel',
  'timeSelect','meterSelect','endTitle','endSub','endMethod','endStats','testPanel','testFps','testState','slowmoRange','slowmoVal','selfTestOut',
- 'p2Panel','multiHud','entrantsLine','stipSelect','stipDesc','rosterSearch','rosterCount','rosterSort','arenaSelect','padStatus']
+ 'p2Panel','multiHud','entrantsLine','stipSelect','stipDesc','rosterSearch','rosterCount','rosterSort','arenaSelect','padStatus','commPlay','commColor','commPlayText','commColorText']
  .forEach(id=>els[id]=$(id));
 
 /* ---------------- Audio (synth, no assets) ---------------- */
@@ -1224,7 +1253,7 @@ function setupWeapons(){
   weapons.forEach(wp=>{
     wp.holder=null;
     const {x,z}=wp.spawn;
-    wp.mesh.visible = (stipulation==='nodq');
+    wp.mesh.visible = (stipulation==='nodq'||stipulation==='tlc');
     if(wp.type==='chair'){
       wp.mesh.position.set(x,RING_Y+1.02,z);
       wp.mesh.rotation.set(0,Math.atan2(-x,-z)+Math.PI,0);
@@ -1248,6 +1277,7 @@ function pickupWeapon(w,wp){
   w.weapon=wp; wp.holder=w; wp.mesh.visible=true;
   w.attackCd=Math.max(w.attackCd,0.3);
   setTicker(`${w.def.name} grabs the ${wp.label}!`);
+  sayComm('weaponGrab',{a:w.def.name},1);
   playThud('punch');
   return true;
 }
@@ -1680,12 +1710,14 @@ let paused=false;
 let selected=[0,5], selectingFor=0, gameMode='cpu', difficulty='Normal';
 let timeLimit=180, meterSpeed=1;
 let matchCount=2, stipulation='standard';
-let matchType='ffa', teamSize=1, flowBack='menuScreen', matchCategory='singles', allCpu=false;
+let matchType='ffa', teamSize=1, flowBack='menuScreen', matchCategory='singles', allCpu=false, tagMode='standard';
+const LADDER_POS={x:0.8,z:-0.4};
+let ladderGroup=null, titleMesh=null, tables=[];
 let rumbleEntryInterval=5, rumbleMaxActive=10;
 let entrants=[0,5];
 let lmsState=null, ironmanSudden=false, rumbleState=null;
 let cageGroup=null, weapons=[];
-const STIP_LABELS={standard:'STANDARD', battle:'BATTLE ROYALE', rumble:'ROYAL RUMBLE', lms:'LAST MAN STANDING', nodq:'NO DQ · WEAPONS', cage:'STEEL CAGE', ironman:'IRON MAN'};
+const STIP_LABELS={standard:'STANDARD', battle:'BATTLE ROYALE', rumble:'ROYAL RUMBLE', lms:'LAST MAN STANDING', nodq:'NO DQ · WEAPONS', cage:'STEEL CAGE', ironman:'IRON MAN', ladder:'LADDER MATCH', tlc:'TLC'};
 const STIP_DESC={
   standard:'Standard rules: first pinfall or KO wins — at any match size.',
   battle:'Battle Royale: grapple or blast rivals over the top rope near the ropes to eliminate them. Last wrestler standing wins. Pins do not count!',
@@ -1694,6 +1726,8 @@ const STIP_DESC={
   nodq:'No DQ: chairs and kendo sticks are at ringside — press F to pick up, J to swing. Falls Count Anywhere in spirit: brawl anywhere in the ring!',
   cage:'Steel Cage: win by pinfall, KO… or climb out. With 50+ momentum at the cage wall, press U to climb out and win!',
   ironman:'Iron Man: pins and KOs score a FALL instead of ending the match. Most falls when time expires wins — tied? Next fall wins (sudden death).',
+  ladder:'Ladder Match: no pins — climb the ladder at ringside centre and grab the title hanging above it (L to climb, then grab at the top).',
+  tlc:'TLC (Tables, Ladders & Chairs): ladder title-grab rules plus breakable tables in the corners and No DQ weapons. Grapple rivals through tables!',
 };
 function buildEntrantsRandom(){
   const pool=ROSTER.map((_,i)=>i).filter(i=>i!==selected[0]&&i!==selected[1]);
@@ -1712,8 +1746,9 @@ function validateEntrants(){
   }
   return entrants;
 }
-function stipAllowsPin(){ return !['battle','lms','rumble'].includes(stipulation); }
+function stipAllowsPin(){ return !['battle','lms','rumble','ladder','tlc'].includes(stipulation); }
 function isOverTopMode(){ return stipulation==='battle'||stipulation==='rumble'; }
+function isLadderMode(){ return stipulation==='ladder'||stipulation==='tlc'; }
 function nearWallPos(x,z,margin){ return (BOUND-Math.max(Math.abs(x),Math.abs(z)))<margin; }
 function nearRope(w,margin){ return nearWallPos(w.group.position.x,w.group.position.z,margin===undefined?1.15:margin); }
 let matchTime=180, matchElapsed=0, introT=0, endT=0, endShown=false;
@@ -1798,6 +1833,7 @@ function doTag(outW,inW){
   startState(outW,'ringside',999);
   outW.targetRef=null;
   setTicker(`Tag! ${inW.def.name} is in — ${outW.def.name} heads to the corner.`);
+  sayComm('tag',{a:inW.def.name,v:outW.def.name},1);
   playThud('slap');
   return true;
 }
@@ -1860,6 +1896,16 @@ function aiIntent(w){
     return it;
   }
 
+  // Ladder/TLC AI: head for the ladder and climb it
+  if(isLadderMode()){
+    const ld=Math.hypot(w.group.position.x-LADDER_POS.x,w.group.position.z-LADDER_POS.z);
+    if(ld<1.7&&w.attackCd<=0){ it.grapple=true; w.targetRef=opp; return it; }
+    if(w.health>35&&(w.momentum>25||opp.state==='down')){
+      it.mx=(LADDER_POS.x-w.group.position.x)/(ld||1); it.mz=(LADDER_POS.z-w.group.position.z)/(ld||1);
+      w.targetRef=opp;
+      return it;
+    }
+  }
   // No DQ: go grab a nearby weapon when not busy with a downed rival
   if(stipulation==='nodq'&&!w.weapon){
     const wp=nearestFreeWeapon(w,3.4);
@@ -1927,10 +1973,14 @@ function getIntent(w){
 }
 
 /* ---------------- Combat ---------------- */
-function baseSpeed(w){ return (2.55 + w.def.stats.speed*0.021); }
+function baseSpeed(w){ return (2.0 + w.def.stats.speed*0.016); }
 function fwd(w){ return {x:Math.sin(w.yaw), z:Math.cos(w.yaw)}; }
 function chestPos(w){ return new THREE.Vector3(w.group.position.x, w.group.position.y+1.25*w.def.scale + w.airY, w.group.position.z); }
-function addMomentum(w,amt){ w.momentum=clamp(w.momentum+amt*meterSpeed,0,100); }
+function addMomentum(w,amt){
+  const before=w.momentum;
+  w.momentum=clamp(w.momentum+amt*meterSpeed,0,100);
+  if(before<100&&w.momentum>=100&&phase==='playing') sayComm('finisherReady',{a:w.def.name,f:w.def.finisher.name},1);
+}
 
 function setTicker(text){
   els.ticker.textContent=text; els.ticker.style.opacity='1'; tickerUntil=performance.now()+3200;
@@ -1952,6 +2002,97 @@ function announceThrottled(key,text,color,minGap=1.1){
   if(speechCd[key] && now-speechCd[key]<minGap) return;
   speechCd[key]=now; announce(text,color);
 }
+/* ---------------- AI commentary (Cole & Graves) ---------------- */
+const COMM_LINES={
+  matchStart:["{a} and {v} — and we are underway!","What a sight — {a} vs {v}, let's get it on!","The introductions are done — time to fight!"],
+  entrantIn:["Number {n} — {a} hits the ring!","{a} is in at number {n}! The numbers keep coming!","Here comes entrant number {n}, {a}!"],
+  grapple:["{a} locks up with {v}!","Collar and elbow tie-up — who wants it more?","{a} grabs {v} — looking for the throw!"],
+  slam:["SLAM! {a} plants {v}!","Down goes {v}! What power from {a}!","{a} with the throw! {v} felt that one!"],
+  finisherAttempt:["{a} is setting up the {f}!","Here it comes — {a} looking for the {f}!","The crowd is on its feet — {f} time for {a}?!"],
+  finisherHit:["THE {f}! {a} hits it! {v} is down!","Devastating! The {f} connects — {v} is out of it!","{f} by {a}! Somebody end this!"],
+  finisherMiss:["{v} moves! {a}'s {f} hits nothing but air!","DODGED! {v} escapes the {f}!","Not this time! {v} slips out of harm's way!"],
+  pinAttempt:["{a} hooks the leg — pin attempt!","{a} goes for the cover! Referee, count it!","Cover hooked — can {v} survive this?!"],
+  nearFall:["Two! {v} barely hangs on — SO close!","The count is at two! Is that it?! No—","Near fall! {v} is hanging on by a thread!"],
+  kickout:["KICKOUT! {v} refuses to stay down!","{v} powers out at two! What heart!","No! {v} kicks out — the fight continues!"],
+  elimination:["{v} is OUT! Over the top rope!","Eliminated! {v} hits the floor — {n} remain!","{v} has been dumped out! What a throw!"],
+  weaponGrab:["{a} has a weapon! This just got dangerous!","Okay, a weapon is in play — referee, look away!","{a} arms themselves — weapons are legal tonight!"],
+  weaponHit:["WEAPON SHOT! {v} felt every bit of that!","Devastating weapon shot by {a}!","That echoed through the whole arena!"],
+  tag:["Tag! {a} is fresh and legal!","{v} tags out — {a} enters the fray!","There's the tag! {a} with a full head of steam!"],
+  cageClimb:["{a} is climbing the cage! Is this the escape?!","Scaling the steel — {a} wants out!","Up the cage wall goes {a} — stop them!"],
+  combo:["{a} is unloading — combo after combo!","What a flurry from {a}!","{a} is all over {v} right now!"],
+  strike:["{a} lands a shot!","Solid offense from {a}!","{a} with the strike!"],
+  finisherReady:["{a} has the momentum — the {f} could come at any moment!","Careful now — {a} is loaded with momentum!"],
+  lowHp:["{v} is hurt — badly hurt here!","That damage is adding up on {v}!","{v} is running on fumes — one more big move?"],
+  fallScored:["Fall scored by {a}! The scoreboard moves!","{a} takes the fall — {v} needs a response!"],
+  lmsCount:["The count is at five — {a} can smell victory!","Five! {v} is still down! Keep them down!"],
+  lmsNear:["NINE! One more second and it's over!","Nine! {v} is done if they cannot rise!"],
+  pinWin:["It's over! {a} gets the pinfall victory!","Bell rings — {a} wins by pinfall! What a match!"],
+  koWin:["KNOCKOUT! {a} puts {v} away!","It's over! {a} scores the knockout!"],
+  cageEscape:["{a} has escaped the cage! Victory!","Over the top and out — {a} escapes the steel cage!"],
+  rumbleWin:["{a} wins the Royal Rumble! What a performance!","Last one standing — {a} is your Royal Rumble winner!"],
+  lmsWin:["It's done! {a} is the last man standing!","Ten! {a} wins by last man standing!"],
+  ironWin:["{a} wins the Iron Man match on falls! Incredible endurance!","Time expires — {a} takes it in the Iron Man match!"],
+  timeEnd:["Time expires — it goes to the judges' scorecards...","The bell sounds — what a battle this was!"],
+  banter:["This capacity crowd is on its feet tonight!","You can feel the electricity in this building!","What a night of action we have had so far!","The atmosphere here is absolutely electric!"],
+};
+const COMM_COLOR={
+  matchStart:["Oh, I am ready for this one.","This is going to be a war.","Somebody is leaving with a loss tonight."],
+  slam:["That has gotta hurt — every bone in the body.","Physics, meet gravity.","Plant him! Stamp it!"],
+  finisherHit:["That is IT. Somebody clip that!","Check on him — seriously.","Highlight reel material right there."],
+  finisherMiss:["How did he move that fast?!","Lucky man — this time.","You can hear the crowd gasp."],
+  pinAttempt:["Hook the leg! That is how you keep shoulders down!","Referee, count it already!"],
+  nearFall:["Ohh, I thought that was it!","Two and a half right there!"],
+  kickout:["Heart of a champion — unreal!","The referee barely got the count in!"],
+  elimination:["Over the ropes and out — gravity wins again.","Safest way to lose a rumble, if there is one."],
+  tag:["Fresh legs — that is how you win tag matches.","Perfect tag timing!"],
+  cageClimb:["High risk, high reward — do not look down!"],
+  weaponHit:["Somebody arrest that man! Oh wait — no DQ."],
+  combo:["He is just teeing off now!"],
+  lowHp:["This might be near the end, Cole.","Somebody check if he can see straight."],
+  fallScored:["On the board! Falls matter, folks."],
+  entrantIn:["The numbers game changes everything.","Fresh legs, bad intentions."],
+  finisherReady:["When momentum is full, danger is everywhere.","You can feel a big move coming."],
+  grapple:["Old school. I love it."],
+  banter:["I love this crowd.","Best seat in the house right here."],
+  pinWin:["What a finish!","Take a bow — incredible showing."],
+  koWin:["Sleep tight. Night-night.","Lights out — literally."],
+  rumbleWin:["Take a bow. Rumble legend made tonight."],
+};
+let commCdUntil=0, lastCommMs=performance.now(), pendingComm=null, commToken=0, commVoice=false;
+function fillTpl(tpl,data){ return tpl.replace(/\{(\w+)\}/g,(m,k)=>data[k]!==undefined?data[k]:m); }
+function speakComm(play,color){
+  lastCommMs=performance.now();
+  if(els.commPlayText){ els.commPlayText.textContent=play; els.commPlay.classList.remove('hidden'); els.commPlay.classList.add('flex'); els.commPlay.style.opacity='1'; }
+  if(color&&els.commColorText){ els.commColorText.textContent=color; els.commColor.classList.remove('hidden'); els.commColor.classList.add('flex'); els.commColor.style.opacity='1'; }
+  commToken++;
+  const tk=commToken;
+  setTimeout(()=>{ if(tk===commToken&&els.commPlay) els.commPlay.style.opacity='0'; },5200);
+  setTimeout(()=>{ if(tk===commToken&&els.commColor) els.commColor.style.opacity='0'; },6800);
+  if(commVoice&&window.speechSynthesis){
+    try{
+      window.speechSynthesis.cancel();
+      const u=new SpeechSynthesisUtterance(play); u.rate=1.05; u.pitch=0.9;
+      window.speechSynthesis.speak(u);
+    }catch(e){}
+  }
+}
+function sayComm(kind,data,priority){
+  data=data||{}; priority=(priority===undefined?1:priority);
+  const lines=COMM_LINES[kind]; if(!lines) return;
+  const now=performance.now();
+  const gap=priority>=2?1200:(priority===1?2600:5500);
+  if(now<commCdUntil&&priority<2){
+    if(priority>=1) pendingComm={kind,data,priority};
+    return;
+  }
+  if(priority>=2) pendingComm=null;
+  commCdUntil=now+gap;
+  const play=fillTpl(lines[Math.floor(Math.random()*lines.length)],data);
+  const colorLines=COMM_COLOR[kind]||COMM_COLOR.banter;
+  const color=fillTpl(colorLines[Math.floor(Math.random()*colorLines.length)],data);
+  speakComm(play,color);
+}
+
 function spendStamina(w,cost){
   if(w.stamina<cost){ return false; }
   w.stamina=Math.max(0,w.stamina-cost);
@@ -1968,6 +2109,7 @@ function applyDamage(attacker,victim,amount,type){
   }
   victim.health=clamp(victim.health-amount,0,100);
   victim.lastHitBy=attacker;
+  if(victim.health<=25&&victim.health>0&&!victim.lowWarned){ victim.lowWarned=true; sayComm('lowHp',{v:victim.def.name},1); }
   if(victim.state==='pinning'&&pinState&&pinState.attacker===victim) cancelPin();
   if(victim.state==='climb') setTicker(`${victim.def.name}'s cage climb is thwarted!`);
   if(refObj&&(type==='finisher'||type==='grapple')) refObj.reactT=0.9;
@@ -2034,6 +2176,7 @@ function eliminate(victim,dirX,dirZ){
   announce(`${victim.def.name} ELIMINATED!`,'#f87171');
   const remaining=fighters.filter(f=>!f.eliminated).length;
   setTicker(`Over the top rope! ${victim.def.name} is OUT — ${remaining} remain${stipulation==='rumble'?(rumbleState?` · ${rumbleState.queue.length} waiting`:''):''}.`);
+  sayComm('elimination',{v:victim.def.name,n:remaining},2);
   if(stipulation==='rumble') buildEntrantChips();
   if(victim.slot===0&&stipulation==='rumble') setTicker(`You've been eliminated! Spectating the Royal Rumble — ${remaining} remain.`);
   playThud('cheer'); playThud('slam'); shake=Math.max(shake,0.4);
@@ -2044,6 +2187,7 @@ function scoreFall(attacker,victim,method){
   if(!attacker){ setTicker(`${victim.def.name} is down, but nobody scores.`); return; }
   attacker.falls=(attacker.falls||0)+1;
   announce(`${attacker.def.name} SCORES A FALL!`,'#fbbf24');
+  sayComm('fallScored',{a:attacker.def.name,v:victim.def.name},2);
   setTicker(`Fall (${method}) to ${attacker.def.name} — ${fighters.map(f=>`${f.def.name.split(' ')[0]} ${f.falls||0}`).join(' · ')}`);
   playThud('bell'); playThud('cheer');
   victim.health=Math.max(victim.health,45); victim.stamina=Math.max(victim.stamina,50);
@@ -2081,6 +2225,8 @@ function resolveMelee(attacker,victim,type){
   const dl=Math.hypot(toX,toZ)||1;
   if(!weaponSwing) shortCall(attacker,type);
   hitStun(victim,toX/dl,toZ/dl, type==='kick'?0.5:0.3, type==='kick'?3.4:2.1);
+  if(weaponSwing) sayComm('weaponHit',{a:attacker.def.name,v:victim.def.name},1);
+  else if(attacker.combo>=3) sayComm('combo',{a:attacker.def.name,v:victim.def.name},0);
   if(weaponSwing&&Math.random()<0.3) dropWeapon(attacker);
   if(isOverTopMode()&&type==='kick'&&nearRope(victim,0.6)) eliminate(victim,toX/dl,toZ/dl);
   return true;
@@ -2102,12 +2248,12 @@ function tryAttack(w,opp,type){
     if(!spendStamina(w,6)){ exhaustedMsg(w); return false; }
     if(opp) w.targetRef=opp;
     const weaponSwing=!!w.weapon;
-    w.yaw=yawTo(w,opp); startState(w,'punch',weaponSwing?0.5:0.38); w.attackCd=weaponSwing?0.5:0.34;
+    w.yaw=yawTo(w,opp); startState(w,'punch',weaponSwing?0.55:0.46); w.attackCd=weaponSwing?0.58:0.42;
     w.vel.x=f.x*1.4; w.vel.z=f.z*1.4; playThud('whoosh');
   } else if(type==='kick'){
     if(!spendStamina(w,12)){ exhaustedMsg(w); return false; }
     if(opp) w.targetRef=opp;
-    w.yaw=yawTo(w,opp); startState(w,'kick',0.58); w.attackCd=0.52;
+    w.yaw=yawTo(w,opp); startState(w,'kick',0.68); w.attackCd=0.62;
     w.vel.x=f.x*0.9; w.vel.z=f.z*0.9; playThud('whoosh');
   } else if(type==='grapple'){
     if(!spendStamina(w,18)){ exhaustedMsg(w); return false; }
@@ -2117,10 +2263,11 @@ function tryAttack(w,opp,type){
     w.targetRef=opp; opp.targetRef=w;
     w.yaw=yawTo(w,opp);
     w.lockYaw=w.yaw;
-    startState(w,'grapple',1.05); w.attackCd=0.7;
+    startState(w,'grapple',1.15); w.attackCd=0.85;
     opp.controlledBy=w; startState(opp,'grappled',1.05);
     w.stats.grapples++;
     if(w.slot===0||gameMode==='2p') setTicker(`${w.def.name} locks up!`);
+    sayComm('grapple',{a:w.def.name,v:opp.def.name},1);
   } else if(type==='dodge'){
     if(!spendStamina(w,14)){ exhaustedMsg(w); return false; }
     const it=w.intent;
@@ -2128,7 +2275,7 @@ function tryAttack(w,opp,type){
     if(Math.hypot(dx,dz)<0.1){ dx=-f.x; dz=-f.z; }
     const l=Math.hypot(dx,dz)||1;
     w.dodgeDir={x:dx/l,z:dz/l};
-    startState(w,'dodge',0.32); w.dodgeT=0.34; w.attackCd=Math.max(w.attackCd,0.3);
+    startState(w,'dodge',0.38); w.dodgeT=0.36; w.attackCd=Math.max(w.attackCd,0.38);
     playThud('whoosh');
   } else if(type==='taunt'){
     startState(w,'taunt',1.1); w.attackCd=0.9;
@@ -2159,6 +2306,7 @@ function startFinisher(w,opp){
   announce(`${w.def.finisher.name}!`, w.slot===0?'#e879f9':'#f0abfc');
   setTicker(`${w.def.name} is going for the ${w.def.finisher.name}!`);
   playThud('cheer');
+  sayComm('finisherAttempt',{a:w.def.name,v:opp.def.name,f:w.def.finisher.name},2);
   return true;
 }
 function finisherImpactTime(type){
@@ -2176,6 +2324,7 @@ function resolveFinisher(w,victim){
   playThud('slam'); shake=Math.max(shake,0.75);
   if(victim.dodgeT>0){
     announceThrottled('fdodge','FINISHER DODGED!','#7dd3fc',0.5);
+    sayComm('finisherMiss',{a:w.def.name,v:victim.def.name},2);
     startState(victim,'stand',0);
     burst(chestPos(victim).x,chestPos(victim).y,chestPos(victim).z,0x7dd3fc,20,3.5,0.5);
     return;
@@ -2202,6 +2351,7 @@ function resolveFinisher(w,victim){
       setTicker(stipulation==='lms'
         ? `${w.def.finisher.name} lands! ${victim.def.name} is DOWN — keep them down for 10!`
         : `${w.def.finisher.name} lands! ${victim.def.name} is DOWN — go for the pin!`);
+      sayComm('finisherHit',{a:w.def.name,v:victim.def.name,f:w.def.finisher.name},2);
     }
   }
 }
@@ -2226,6 +2376,7 @@ function startPin(attacker,victim){
     RING_Y,
     victim.group.position.z - Math.sin(victim.yaw)*1.15);
   setTicker(`${attacker.def.name} hooks the leg — pin attempt!`);
+  sayComm('pinAttempt',{a:attacker.def.name,v:victim.def.name},2);
   playThud('slap');
   return true;
 }
@@ -2247,6 +2398,7 @@ function endPin(kickout){
     startState(attacker,'stand',0);
     attacker.momentum=clamp(attacker.momentum-5,0,100);
     announce('KICKOUT!','#7dd3fc');
+    sayComm('kickout',{v:victim.def.name},2);
     setTicker(`${victim.def.name} KICKS OUT at ${finalCount}! The fight continues!`);
     playThud('cheer');
     burst(chestPos(victim).x,chestPos(victim).y,chestPos(victim).z,0x7dd3fc,18,3,0.5);
@@ -2292,11 +2444,13 @@ function updatePin(dt){
       const chance=pinKickoutChance(victim.health, p.mash, diffBonus);
       if(Math.random()<chance){ p.kickout=true; p.kickoutAt=p.elapsed+0.3; }
     }
+    if(p.count===2&&!p.kickout) sayComm('nearFall',{v:victim.def.name},2);
     if(p.count>=3 && !p.kickout){
       const a=attacker, v=victim;
       pinState=null;
       els.pinCount.classList.remove('pop'); els.pinCount.style.opacity='0';
       if(stipulation==='ironman') scoreFall(a,v,'PINFALL');
+      else if(matchType==='tag'&&tagMode==='elimination') handleTagElimination(v,a);
       else endMatch(a,'PINFALL');
       return;
     }
@@ -2322,6 +2476,110 @@ function moveTowardStep(w,tx,tz,speed,dt){
   w.walkPhase+=dt*speed*2.1;
   return d;
 }
+function buildLadderProps(){
+  ladderGroup=new THREE.Group();
+  const metal=std(0xb6c2d4,0.35,0.85), darkMetal=std(0x475569,0.5,0.6);
+  const ladder=new THREE.Group();
+  [-1,1].forEach(s=>{
+    const frame=new THREE.Group();
+    [-0.32,0.32].forEach(x=>{
+      const rail=new THREE.Mesh(new THREE.BoxGeometry(0.09,3.3,0.07), metal);
+      rail.position.set(x,1.65,0); rail.castShadow=true; frame.add(rail);
+    });
+    for(let r=0;r<6;r++){
+      const rung=new THREE.Mesh(new THREE.CylinderGeometry(0.035,0.035,0.68,10), metal);
+      rung.rotation.z=Math.PI/2; rung.position.set(0,0.35+r*0.52,0); frame.add(rung);
+    }
+    frame.position.z=s*0.62; frame.rotation.x=s*0.34;
+    ladder.add(frame);
+  });
+  const hinge=new THREE.Mesh(new THREE.BoxGeometry(0.8,0.14,0.2), darkMetal); hinge.position.y=3.28; ladder.add(hinge);
+  ladder.position.set(LADDER_POS.x,RING_Y,LADDER_POS.z); ladder.rotation.y=0.5;
+  ladderGroup.add(ladder);
+  titleMesh=new THREE.Group();
+  const strap=new THREE.Mesh(new THREE.BoxGeometry(0.09,0.85,0.04), std(0x3f2a17,0.8)); strap.position.y=0.6; titleMesh.add(strap);
+  const belt=new THREE.Mesh(new THREE.TorusGeometry(0.34,0.09,10,24), new THREE.MeshStandardMaterial({color:0x111827,roughness:0.55,envMapIntensity:0.4}));
+  belt.scale.set(1.25,0.8,1); belt.castShadow=true; titleMesh.add(belt);
+  const plate=new THREE.Mesh(new THREE.CylinderGeometry(0.2,0.2,0.045,20), new THREE.MeshStandardMaterial({color:0xfacc15,metalness:0.9,roughness:0.25,envMapIntensity:0.9}));
+  plate.rotation.x=Math.PI/2; plate.position.z=0.06; titleMesh.add(plate);
+  titleMesh.position.set(LADDER_POS.x,RING_Y+3.75,LADDER_POS.z);
+  ladderGroup.add(titleMesh);
+  tables=[];
+  [[-4.2,3.8],[4.2,3.8]].forEach(([x,z])=>{
+    const tg=new THREE.Group();
+    const topMat=std(0x8a5a34,0.7);
+    const topL=new THREE.Mesh(new THREE.BoxGeometry(0.95,0.08,1.15), topMat); topL.position.set(-0.48,0.78,0); topL.castShadow=true; tg.add(topL);
+    const topR=new THREE.Mesh(new THREE.BoxGeometry(0.95,0.08,1.15), topMat); topR.position.set(0.48,0.78,0); topR.castShadow=true; tg.add(topR);
+    [[-0.8,-0.45],[0.8,-0.45],[-0.8,0.45],[0.8,0.45]].forEach(([lx,lz])=>{
+      const leg=new THREE.Mesh(new THREE.BoxGeometry(0.08,0.78,0.08), std(0x6b4423,0.8));
+      leg.position.set(lx,0.39,lz); tg.add(leg);
+    });
+    tg.position.set(x,RING_Y,z); tg.rotation.y=rand(-0.3,0.3);
+    ladderGroup.add(tg);
+    tables.push({group:tg,topL,topR,broken:false,x,z});
+  });
+  ladderGroup.visible=false;
+  scene.add(ladderGroup);
+}
+function setupLadderProps(){
+  if(!ladderGroup) return;
+  const lad=isLadderMode();
+  ladderGroup.visible=lad;
+  if(titleMesh) titleMesh.visible=lad;
+  tables.forEach(t=>{
+    t.broken=false;
+    t.group.visible=(stipulation==='tlc');
+    t.topL.rotation.set(0,0,0); t.topR.rotation.set(0,0,0);
+    t.topL.position.set(-0.48,0.78,0); t.topR.position.set(0.48,0.78,0);
+  });
+}
+function nearestTable(w){
+  let best=null,bd=1.7;
+  tables.forEach(t=>{
+    if(t.broken||!t.group.visible) return;
+    const d=Math.hypot(w.group.position.x-t.x,w.group.position.z-t.z);
+    if(d<bd){ bd=d; best=t; }
+  });
+  return best;
+}
+function breakTable(t){
+  t.broken=true;
+  t.topL.rotation.z=0.85; t.topL.position.set(-0.62,0.45,0);
+  t.topR.rotation.z=-0.85; t.topR.position.set(0.62,0.45,0);
+  burst(t.x,RING_Y+0.9,t.z,0xb45309,26,3.4,0.7);
+  playThud('slam'); shake=Math.max(shake,0.5);
+}
+function startLadderClimb(w){
+  if(!spendStamina(w,16)){ exhaustedMsg(w); return false; }
+  w.climbKind='ladder';
+  w.climbStartPos.copy(w.group.position);
+  w.climbWallPos.set(LADDER_POS.x,RING_Y,LADDER_POS.z);
+  w.yaw=Math.atan2(LADDER_POS.x-w.group.position.x,LADDER_POS.z-w.group.position.z); w.lockYaw=w.yaw;
+  dropWeapon(w);
+  startState(w,'climb',2.0); w.attackCd=1;
+  sayComm('ladderClimb',{a:w.def.name},2);
+  setTicker(`${w.def.name} is climbing the ladder for the title!`);
+  return true;
+}
+function winLadder(w){
+  if(titleMesh) titleMesh.visible=false;
+  endMatch(w,'LADDER');
+}
+function handleTagElimination(victim,source){
+  if(!victim||victim.eliminated) return true;
+  const partner=activeTeammate(victim);
+  const sx=clamp(victim.group.position.x,-BOUND,BOUND), sz=clamp(victim.group.position.z,-BOUND,BOUND);
+  if(!partner){ endMatch(source,'TAG ELIMINATION'); return true; }
+  const dx=victim.group.position.x-(source?source.group.position.x:0), dz=victim.group.position.z-(source?source.group.position.z:0);
+  eliminate(victim,dx,dz);
+  partner.group.position.set(sx,RING_Y,sz);
+  partner.floorY=RING_Y; partner.floorTargetY=RING_Y; partner.eliminated=false; partner.airY=0; partner.vel.set(0,0,0);
+  startState(partner,'stand',0);
+  partner.targetRef=nearestOpponent(partner); partner.aiTarget=partner.targetRef;
+  setTicker(`Tag elimination! ${victim.def.name} is out — ${partner.def.name} fights on!`);
+  sayComm('tagElim',{v:victim.def.name,a:partner.def.name},2);
+  return true;
+}
 function startClimb(w){
   if(!spendStamina(w,14)){ exhaustedMsg(w); return false; }
   const px=w.group.position.x, pz=w.group.position.z;
@@ -2334,9 +2592,11 @@ function startClimb(w){
   w.yaw=Math.atan2(ox,oz); w.lockYaw=w.yaw;
   w.momentum=clamp(w.momentum-50,0,100);
   dropWeapon(w);
+  w.climbKind='cage';
   startState(w,'climb',2.2); w.attackCd=1;
   announce(`${w.def.name} IS CLIMBING OUT!`,'#fbbf24');
   setTicker(`${w.def.name} is climbing the cage — cut them off or it's over!`);
+  sayComm('cageClimb',{a:w.def.name},2);
   playThud('cheer');
   return true;
 }
@@ -2355,6 +2615,7 @@ function updateFighter(w,dt){
   w.dodgeT=Math.max(0,w.dodgeT-dt);
   w.comboT=Math.max(0,w.comboT-dt);
   if(w.comboT<=0) w.combo=0;
+  if(w.health>45) w.lowWarned=false;
   w.stateT+=dt;
   const st=w.state;
   const it=w.intent||emptyIntent();
@@ -2384,10 +2645,10 @@ function updateFighter(w,dt){
     if(w.enterDelay && w.enterT<w.enterDelay){
       w.vel.set(0,0,0); w.lastSpeed*=Math.exp(-dt*8);
     } else if(w.enterStage===0){
-      const d=moveTowardStep(w,0,-11.9,5.4,dt);
+      const d=moveTowardStep(w,0,-11.9,4.3,dt);
       if(d<0.6){ w.enterStage=1; w.enterT=0; }
     } else if(w.enterStage===1){
-      const d=moveTowardStep(w,0,-7.7,5.6,dt);
+      const d=moveTowardStep(w,0,-7.7,4.4,dt);
       if(d<0.6){ w.enterStage=2; w.enterT=0; w.climbStartPos.copy(w.group.position); }
     } else if(w.enterStage===2){
       const p=clamp(w.enterT/0.55,0,1);
@@ -2399,7 +2660,7 @@ function updateFighter(w,dt){
       w.lastSpeed=lerp(w.lastSpeed||0,5,dt*10); w.walkPhase+=dt*10;
       if(p>=1){ w.enterStage=3; w.enterT=0; w.airY=0; }
     } else {
-      const d=moveTowardStep(w,w.enterTarget.x,w.enterTarget.z,5.2,dt);
+      const d=moveTowardStep(w,w.enterTarget.x,w.enterTarget.z,4.1,dt);
       if(d<0.6){ startState(w,'stand',0); w.floorTargetY=RING_Y; w.targetRef=nearestOpponent(w); w.aiTarget=w.targetRef; }
     }
     w.vel.set(0,0,0);
@@ -2408,6 +2669,10 @@ function updateFighter(w,dt){
     w.vel.multiplyScalar(Math.exp(-dt*4));
     w.airY = w.stateT<0.55 ? Math.sin(clamp(w.stateT/0.55,0,1)*Math.PI)*0.9 : 0;
   }
+  else if(st==='grabbing'){
+    w.airY=2.6; w.vel.set(0,0,0); w.yaw=w.lockYaw;
+    if(w.stateT>=w.stateDur){ winLadder(w); return; }
+  }
   else if(st==='climb'){
     const cp=clamp(w.stateT/w.stateDur,0,1);
     w.group.position.x=lerp(w.climbStartPos.x,w.climbWallPos.x,cp);
@@ -2415,7 +2680,10 @@ function updateFighter(w,dt){
     w.yaw=w.lockYaw;
     w.airY=cp*2.05+Math.sin(cp*Math.PI)*0.15;
     w.vel.set(0,0,0);
-    if(w.stateT>=w.stateDur){ escapeCage(w); return; }
+    if(w.stateT>=w.stateDur){
+      if(w.climbKind==='ladder'){ startState(w,'grabbing',1.3); }
+      else { escapeCage(w); return; }
+    }
   }
   else if(st==='ringside'){
     w.vel.set(0,0,0);
@@ -2455,6 +2723,8 @@ function updateFighter(w,dt){
         } else if(w.controlType==='human' && w.momentum>55){
           announceThrottled('fnot','MOMENTUM NOT FULL YET!','#f0abfc',1.6);
         }
+      } else if(isLadderMode()&&it.grapple&&Math.hypot(w.group.position.x-LADDER_POS.x,w.group.position.z-LADDER_POS.z)<1.9){
+        startLadderClimb(w);
       } else if(it.grapple && meleeTarget && dist2D(w,meleeTarget)<1.55){
         tryAttack(w,meleeTarget,'grapple');
       } else if(it.dodge){
@@ -2504,12 +2774,22 @@ function updateFighter(w,dt){
         const dmg=grappleDamage(w.def)*cfgMul;
         if(applyDamage(w,opp,dmg,'grapple')){
           opp.grappleDamageDone=true;
+          if(stipulation==='tlc'){
+            const tbl=nearestTable(opp);
+            if(tbl){
+              breakTable(tbl);
+              applyDamage(w,opp,8,'grapple');
+              announceThrottled('table','THROUGH THE TABLE!','#fbbf24',0.5);
+              sayComm('tableBreak',{a:w.def.name,v:opp.def.name},2);
+            }
+          }
           if(isOverTopMode()&&nearRope(opp,1.15)){
             eliminate(opp,fv.x,fv.z);
           } else {
             knockDown(opp, 1.7+ (100-opp.health)*0.006, fv.x,fv.z, 2.6);
             opp.yaw=w.lockYaw;
             announceThrottled('slam'+w.slot,'SLAM!','#fca5a5',1.0);
+            sayComm('slam',{a:w.def.name,v:opp.def.name},1);
           }
         }
       } else {
@@ -2825,6 +3105,14 @@ function poseFighter(w,dt){
       P.hips.position.y=0.93+Math.sin(t*1.8)*0.015;
       break;
     }
+    case 'grabbing': {
+      P.shL.rotation.x=-2.95; P.shR.rotation.x=-2.8+Math.sin(t*9)*0.18;
+      P.elL.rotation.x=-0.25; P.elR.rotation.x=-0.4;
+      P.torso.rotation.x=-0.12; P.head.rotation.x=-0.35;
+      P.hipL.rotation.x=-0.7; P.kneeL.rotation.x=1.1;
+      P.hipR.rotation.x=-0.3; P.kneeR.rotation.x=0.8;
+      break;
+    }
     case 'climb': {
       P.shL.rotation.x=-2.9; P.shR.rotation.x=-2.75+Math.sin(t*7)*0.15;
       P.shL.rotation.z=0.25; P.shR.rotation.z=-0.25;
@@ -2941,7 +3229,7 @@ function introTip(){
 function setupMatch(){
   if(stipulation==='rumble'&&matchCount<30){ matchCount=30; buildEntrantsRandom(); }
   else if(stipulation==='battle'&&matchCount<3){ matchCount=4; buildEntrantsRandom(); }
-  if(matchType==='tag'&&!['standard','nodq'].includes(stipulation)) stipulation='standard';
+  if(matchType==='tag'&&!['standard','nodq','ladder','tlc'].includes(stipulation)) stipulation='standard';
   validateEntrants();
   fighters.forEach(disposeFighter);
   const initialEntrants = stipulation==='rumble' ? entrants.slice(0,2) : entrants;
@@ -2957,13 +3245,13 @@ function setupMatch(){
   } else rumbleState=null;
   // Stage entrances: line up on the stage, then walk the ramp into their corners
   // (Tag matches: captains walk in, partners wait on their team's apron corner)
-  const cornerTargets = matchType==='tag'
+  const cornerTargets = (matchType==='tag'&&tagMode!=='tornado')
     ? fighters.map((w,i)=> i===0?{x:-3.4,z:-3.2}:i===1?{x:3.4,z:3.2}:{x:0,z:0})
     : fighters.length===2
       ? [{x:-3.4,z:-3.2},{x:3.4,z:3.2}]
       : fighters.map((w,i)=>{ const ang=i/fighters.length*Math.PI*2+0.6; return {x:Math.sin(ang)*3.3,z:Math.cos(ang)*3.3}; });
   fighters.forEach((w,i)=>{
-    if(matchType==='tag'&&i>=2){
+    if(matchType==='tag'&&tagMode!=='tornado'&&i>=2){
       const k=Math.floor(i/2)-1;
       const spot=teamCornerSpot(w.team,k);
       w.group.position.set(spot.x,RING_Y,spot.z);
@@ -2982,6 +3270,7 @@ function setupMatch(){
   if(refObj){ refObj.group.position.set(-4.7,RING_Y,-4.7); refObj.target.set(-4.7,RING_Y,-4.7); refObj.group.rotation.y=Math.atan2(4.7,4.7); }
   if(cageGroup) cageGroup.visible=(stipulation==='cage');
   setupWeapons();
+  setupLadderProps();
   buildEntrantChips();
 
   pinState=null; lmsState=null; ironmanSudden=false;
@@ -3042,6 +3331,9 @@ function endMatch(win,method){
     shockwave(win.group.position.x,win.group.position.z,0xfbbf24,win.floorY+0.05);
     const big={'PINFALL':'PIN FALL!','KO':'KNOCKOUT!','LAST MAN STANDING':'LAST MAN STANDING!','CAGE ESCAPE':'CAGE ESCAPE!','BATTLE ROYALE':'BATTLE ROYALE WINNER!','ROYAL RUMBLE':'ROYAL RUMBLE WINNER!','IRON MAN FALL':'IRON MAN FALL!','IRON MAN DECISION':'IRON MAN DECISION!','TIME':'TIME DECISION!','DRAW':'DRAW!'};
     announce(big[method]||(method+'!'), win.slot===0?'#fbbf24':'#fda4af');
+    const _others=fighters.filter(f=>f!==win);
+    const _endKind = method==='PINFALL'?'pinWin':method==='KO'?'koWin':method==='CAGE ESCAPE'?'cageEscape':method==='ROYAL RUMBLE'?'rumbleWin':method==='LAST MAN STANDING'?'lmsWin':method.indexOf('IRON')===0?'ironWin':method.indexOf('LADDER')===0?'ladderWin':method==='TAG ELIMINATION'?'tagElim':'timeEnd';
+    sayComm(_endKind,{a:win.def.name,v:_others.length===1?_others[0].def.name:(_others.length+' opponents'),f:win.def.finisher.name},2);
   }
   finisherCamT=0;
 }
@@ -3107,6 +3399,8 @@ function updateLmsCount(dt){
     if(lmsState.countT>=0.7){
       lmsState.countT=0; lmsState.count++;
       showPinCount(lmsState.count);
+      if(lmsState.count===5) sayComm('lmsCount',{a:cand.def.name,v:nearDown?nearDown.def.name:''},1);
+      if(lmsState.count===9) sayComm('lmsNear',{a:cand.def.name,v:nearDown?nearDown.def.name:''},2);
       playThud('slap'); if(refObj) refObj.slapT=0.35;
       if(lmsState.count>=10){
         const c=cand; lmsState=null;
@@ -3143,6 +3437,7 @@ function spawnNextEntrant(force){
   buildEntrantChips();
   announce(`#${entryNum+1} ${w.def.name} IS IN!`,'#fbbf24','30px');
   setTicker(`Entrant #${entryNum+1}: ${w.def.name} “${w.def.nick}” runs in! ${rumbleState.queue.length} waiting.`);
+  sayComm('entrantIn',{a:w.def.name,n:entryNum+1},1);
   playThud('cheer');
   return true;
 }
@@ -3197,6 +3492,23 @@ function checkMatchEnd(dt){
     }
     return;
   }
+  if(isLadderMode()){
+    fighters.forEach(w=>{
+      if(w.health<=0){
+        w.health=1;
+        if(!['down','gettingUp','eliminated','climb','grabbing'].includes(w.state)) knockDown(w,3.5);
+      }
+    });
+    return;
+  }
+  if(matchType==='tag'&&tagMode==='elimination'){
+    const deadT=fighters.find(f=>f.health<=0);
+    if(deadT){
+      const srcT=(deadT.lastHitBy&&deadT.lastHitBy!==deadT)?deadT.lastHitBy:maxHealthAlive(deadT);
+      handleTagElimination(deadT,srcT);
+    }
+    return;
+  }
   const dead=fighters.find(f=>f.health<=0);
   if(dead){
     if(dead.state!=='down') knockDown(dead,999);
@@ -3238,6 +3550,7 @@ function updateMatch(dt){
       announce('FIGHT!','#ffffff');
       playThud('bell');
       setTicker(introTip());
+      sayComm('matchStart',{a:fighters[0].def.name,v:fighters[1]?fighters[1].def.name:'',n:matchCount},2);
       if(refObj) refObj.target.set(-4.7,RING_Y,-4.7);
     }
     return;
@@ -3245,6 +3558,7 @@ function updateMatch(dt){
 
   if(phase==='playing'){
     matchElapsed+=dt;
+    if(performance.now()-lastCommMs>15000) sayComm('banter',{},0);
     if(timeLimit>0&&matchTime>0){
       matchTime-=dt;
       if(matchTime<=0){
@@ -3439,11 +3753,18 @@ function updateHud(force){
     els.padStatus.textContent = gp0 ? `🎮 ${(gp0.id||'Gamepad').slice(0,30)} · P1 pad ready${gp1?' · P2 pad ready':''}` : '🎮 No gamepad detected — connect & press any button';
   }
   if(performance.now()>tickerUntil) els.ticker.style.opacity='0';
+  if(pendingComm&&performance.now()>=commCdUntil){ const pc=pendingComm; pendingComm=null; sayComm(pc.kind,pc.data,pc.priority); }
   updatePrompt(a,b);
 }
 function promptFor(w,labels){
   if(phase!=='playing'||!w||w.eliminated) return null;
   if(pinState && pinState.victim===w) return {text:`MASH ATTACK KEYS TO KICK OUT!`, cls:'text-sky-300'};
+  if(isLadderMode()){
+    if(w.state==='grabbing') return {text:`Grab the title!`,cls:'text-amber-300'};
+    if(w.state==='climb'&&w.climbKind==='ladder') return {text:`Climbing the ladder — don't get knocked off!`,cls:'text-amber-300'};
+    const ld=Math.hypot(w.group.position.x-LADDER_POS.x,w.group.position.z-LADDER_POS.z);
+    if(ld<1.9&&w.state==='stand') return {text:`Press [${labels.grap}] — CLIMB THE LADDER!`,cls:'text-amber-300'};
+  }
   if(w.state==='climb') return {text:`Climbing out — don't get pulled down!`,cls:'text-amber-300'};
   if(matchType==='tag'){
     if(w.state==='ringside'){
@@ -3515,7 +3836,7 @@ function updateCategoryUI(){
   if(cs) cs.classList.toggle('selGlow',!isTag);
   if(ct) ct.classList.toggle('selGlow',isTag);
   document.querySelectorAll('.stipCard').forEach(c=>{
-    const dis = isTag && !['standard','nodq'].includes(c.dataset.stip);
+    const dis = isTag && !['standard','nodq','ladder','tlc'].includes(c.dataset.stip);
     c.classList.toggle('opacity-40',dis);
   });
 }
@@ -3526,7 +3847,7 @@ function syncFlowUI(){
   document.querySelectorAll('.allCpuBtn').forEach(b=>b.classList.toggle('selGlow',allCpu));
   document.querySelectorAll('.typeCard').forEach(c=>{
     const mt=c.dataset.mt||'ffa', cnt=parseInt(c.dataset.count,10), ts=parseInt(c.dataset.teamsize||'1',10);
-    c.classList.toggle('selGlow', stipulation!=='rumble'&&mt===matchType&&cnt===matchCount&&ts===teamSize);
+    c.classList.toggle('selGlow', stipulation!=='rumble'&&mt===matchType&&cnt===matchCount&&ts===teamSize&&(c.dataset.tagmode||'standard')===tagMode);
   });
   document.querySelectorAll('.arenaCard').forEach(c=>c.classList.toggle('selGlow',c.dataset.arena===currentArenaId));
   const ars=$('arenaSelectRumble'); if(ars) ars.value=currentArenaId;
@@ -3781,9 +4102,10 @@ function wireUI(){
   document.querySelectorAll('.typeCard').forEach(card=>card.addEventListener('click',()=>{
     initAudio();
     matchType=card.dataset.mt||'ffa';
+    tagMode=card.dataset.tagmode||'standard';
     teamSize=parseInt(card.dataset.teamsize||'1',10);
     matchCount=parseInt(card.dataset.count,10);
-    if(matchType==='tag'&&!['standard','nodq'].includes(stipulation)) stipulation='standard';
+    if(matchType==='tag'&&!['standard','nodq','ladder','tlc'].includes(stipulation)) stipulation='standard';
     buildEntrantsRandom(); syncFlowUI(); setDemoFighters();
     playThud('punch');
   }));
@@ -3805,7 +4127,7 @@ function wireUI(){
   document.querySelectorAll('.stipCard').forEach(c=>c.addEventListener('click',()=>{
     initAudio();
     stipulation=c.dataset.stip;
-    if(matchType==='tag'&&!['standard','nodq'].includes(stipulation)) stipulation='standard';
+    if(matchType==='tag'&&!['standard','nodq','ladder','tlc'].includes(stipulation)) stipulation='standard';
     syncFlowUI(); setDemoFighters();
     playThud('punch');
   }));
@@ -3863,7 +4185,7 @@ function wireUI(){
   });
   if(els.stipSelect) els.stipSelect.addEventListener('change',e=>{
     stipulation=e.target.value;
-    if(matchType==='tag'&&!['standard','nodq'].includes(stipulation)) stipulation='standard';
+    if(matchType==='tag'&&!['standard','nodq','ladder','tlc'].includes(stipulation)) stipulation='standard';
     if(stipulation==='rumble'&&matchCount<30){ matchCount=30; buildEntrantsRandom(); }
     else if(stipulation==='battle'&&matchCount<3){ matchCount=4; buildEntrantsRandom(); }
     updateSelectUI(); setDemoFighters();
@@ -3906,6 +4228,12 @@ function wireUI(){
   // Test Lab
   $('chkForceDummy').addEventListener('change',e=>{ forceDummy=e.target.checked; setTicker(forceDummy?'Test Lab: P2 is now a dummy':'Test Lab: dummy override off'); updateHud(true); });
   $('chkRanges').addEventListener('change',e=>{ showRanges=e.target.checked; });
+  const chkVoice=$('chkCommVoice');
+  if(chkVoice) chkVoice.addEventListener('change',e=>{
+    commVoice=e.target.checked;
+    if(!commVoice&&window.speechSynthesis){ try{ window.speechSynthesis.cancel(); }catch(err){} }
+    setTicker(commVoice?'🎙 Commentary voice ON (browser TTS).':'🎙 Commentary voice OFF — booth text only.');
+  });
   els.slowmoRange.addEventListener('input',e=>{ slowmo=parseFloat(e.target.value); els.slowmoVal.textContent=slowmo.toFixed(2)+'×'; });
   $('btnFillP1').addEventListener('click',()=>{ if(fighters[0]){ fighters[0].momentum=100; setTicker('Test Lab: P1 finisher ready — press U in range'); } });
   $('btnFillBoth').addEventListener('click',()=>{ fighters.forEach(w=>{ if(w) w.momentum=100; }); setTicker('Test Lab: both finishers ready'); });
@@ -3966,6 +4294,7 @@ function init(){
   setArena('legends');
   buildCage();
   buildWeapons();
+  buildLadderProps();
   buildParticles();
   buildRef();
   wireUI();
@@ -3996,6 +4325,7 @@ function init(){
       }
       fighters.forEach(w=>poseFighter(w,frameDt));
       updateRef(frameDt);
+      if(titleMesh&&titleMesh.visible) titleMesh.rotation.z=Math.sin(visualTime*1.3)*0.09;
       updateParticles(frameDt);
       if(crowdFlashMat) crowdFlashMat.opacity = Math.random()<0.045? rand(0.5,1): crowdFlashMat.opacity*0.82;
       updateCamera(rawDt);

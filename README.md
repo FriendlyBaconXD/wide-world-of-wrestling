@@ -41,6 +41,10 @@ Or unzip a release and open `index.html` in a modern browser with internet acces
 | No DQ | Chairs/kendo sticks ringside — **F** pick up, punch swings. |
 | Steel Cage | Pin/KO or climb out with **U** at the wall (50+ momentum); interrupted if hit while climbing. |
 | Iron Man | Pins/KOs score falls; most falls at the bell wins, ties go to sudden death. |
+| Ladder Match | No pins — climb the ladder (**L** beside it) and grab the hanging title at the top. Getting hit knocks you off. |
+| TLC | Ladder title-grab rules + breakable tables in the corners (grapple rivals through them) and No DQ weapons. |
+
+Tag variants: **Tornado Tag** (everyone legal, no tags) and **Tag Elimination** (pinned/KO'd wrestlers are eliminated; partners fight on alone until the team is wiped). Commentary booth (Cole & Graves) reacts to the action throughout — toggle browser-voice TTS in the Test Lab.
 
 ## Arenas
 

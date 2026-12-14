@@ -2670,7 +2670,7 @@ function spendStamina(w,cost){
   if(w.stamina<=1 && w.state==='stand'){ w.state='exhausted'; w.stateT=0; w.stateDur=0.75; w.exhaustedT=0.75; }
   return true;
 }
-function startState(w,state,dur){ w.state=state; w.stateT=0; w.stateDur=dur; w.hitApplied=false; }
+function startState(w,state,dur){ w.state=state; w.stateT=0; w.stateDur=dur; w.hitApplied=false; if(state==='stand'||state==='gettingUp') w.pinSaves=0; }
 
 function applyDamage(attacker,victim,amount,type){
   if(victim.dodgeT>0){
@@ -2717,18 +2717,20 @@ function knockDown(victim,dur,dirX,dirZ,impulse=2.2){
   if(dirX!==undefined){ victim.vel.x=dirX*impulse; victim.vel.z=dirZ*impulse; }
 }
 function pinBreakerEligible(w){
-  if(!pinState||!w||w.eliminated||w.state!=='stand') return false;
+  if(!pinState||!w||w.eliminated) return false;
   if(w===pinState.attacker||w===pinState.victim) return false;
   if(w.team===pinState.attacker.team) return false; // the attacker's own partner never breaks it up
-  return true;
+  if(w.state==='stand') return true;
+  return w.state==='ringside'&&w.team===pinState.victim.team; // apron partner can reach in for the save
 }
 function breakUpPin(w){
   if(!pinState) return;
   const {attacker,victim}=pinState;
   w.yaw=Math.atan2(victim.group.position.x-w.group.position.x, victim.group.position.z-w.group.position.z);
-  startState(w,'punch',0.46); w.attackCd=Math.max(w.attackCd||0,0.5);
+  if(w.state==='stand'){ startState(w,'punch',0.46); w.attackCd=Math.max(w.attackCd||0,0.5); }
   cancelPin();
-  attacker.attackCd=Math.max(attacker.attackCd||0,0.9);
+  victim.pinSaves=(victim.pinSaves||0)+1;
+  attacker.attackCd=Math.max(attacker.attackCd||0,0.4);
   burst(chestPos(victim).x,chestPos(victim).y,chestPos(victim).z,0xfbbf24,16,3,0.5);
   setTicker(`${w.def.name} breaks up the pin — ${attacker.def.name} pulled off!`);
   sayComm('pinBreak',{a:attacker.def.name,v:victim.def.name,b:w.def.name},2);
@@ -3005,7 +3007,7 @@ function updatePin(dt){
   const {attacker,victim}=p;
   p.elapsed+=dt; p.countT+=dt;
   // Pin break-ups: in multi-man/tag matches a nearby legal rival can storm in and pull the attacker off
-  if(fighters.length>2 && !p.kickout){
+  if(fighters.length>2 && !p.kickout && p.elapsed>0.35 && !(victim.pinSaves>0)){
     for(const bw of fighters){
       if(!pinBreakerEligible(bw)) continue;
       const bd=Math.hypot(bw.group.position.x-victim.group.position.x, bw.group.position.z-victim.group.position.z);
@@ -3014,9 +3016,9 @@ function updatePin(dt){
         const pressed=!!(bw.intent&&bw.intent.punch)&&!bw._pinPunchPrev;
         bw._pinPunchPrev=!!(bw.intent&&bw.intent.punch);
         if(pressed&&bd<2.6) doBreak=true;
-      } else if(bw.controlType==='cpu'&&!forceDummy&&bd<2.6){
+      } else if(bw.controlType==='cpu'&&!forceDummy&&bd<2.2){
         const partnerSave=matchType==='tag'&&bw.team===victim.team;
-        if(Math.random()<dt*(partnerSave?2.4:1.15)) doBreak=true;
+        if(Math.random()<dt*(partnerSave?1.6:0.9)) doBreak=true;
       }
       if(doBreak){ breakUpPin(bw); return; }
     }
@@ -4405,7 +4407,7 @@ function updateHud(force){
 function promptFor(w,labels){
   if(phase!=='playing'||!w||w.eliminated) return null;
   if(pinState && pinState.victim===w) return {text:`MASH ATTACK KEYS TO KICK OUT!`, cls:'text-sky-300'};
-  if(pinState&&fighters.length>2&&pinBreakerEligible(w)&&dist2D(w,pinState.victim)<2.8)
+  if(pinState&&fighters.length>2&&pinBreakerEligible(w)&&!(pinState.victim.pinSaves>0)&&dist2D(w,pinState.victim)<2.8)
     return {text:`Press [${labels.atk}] — BREAK UP THE PIN!`, cls:'text-amber-300'};
   if(stipulation==='tables'){
     const tbl=nearestTable(w);

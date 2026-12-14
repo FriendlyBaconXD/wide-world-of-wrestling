@@ -112,8 +112,8 @@
     <span id="modeLabel" class="text-[11px] md:text-xs font-extrabold tracking-widest text-amber-300">EXHIBITION 1V1</span><span class="text-zinc-500 text-[11px] font-bold"> · </span><span id="diffLabel" class="text-[10px] md:text-[11px] tracking-widest text-zinc-300">NORMAL CPU</span>
   </div>
 
-  <!-- Main wrestler bar -->
-  <div class="flex items-start gap-3 w-full">
+  <!-- Main wrestler bar (singles/1v1 only; multi-man matches use entrant chips below) -->
+  <div id="mainBar" class="flex items-start gap-3 w-full">
     <div class="flex-1 min-w-0">
       <div class="flex items-end justify-between gap-2">
         <div>
@@ -814,7 +814,7 @@ const els = {};
  'timerEl','modeLabel','diffLabel','ticker','tickerRow','prompt','announce','pinCount','splash','splashTitle','splashSub',
  'menuScreen','selectScreen','howScreen','pauseScreen','endScreen','rosterGrid','stepLabel','previewP1','previewP2','modeSelectLabel',
  'timeSelect','meterSelect','endTitle','endSub','endMethod','endStats','testPanel','testFps','testState','slowmoRange','slowmoVal','selfTestOut',
- 'p2Panel','multiHud','entrantsLine','stipSelect','stipDesc','rosterSearch','rosterCount','rosterSort','arenaSelect','padStatus','commPlay','commColor','commPlayText','commColorText','p1HpNum','p2HpNum']
+ 'p2Panel','multiHud','mainBar','entrantsLine','stipSelect','stipDesc','rosterSearch','rosterCount','rosterSort','arenaSelect','padStatus','commPlay','commColor','commPlayText','commColorText','p1HpNum','p2HpNum']
  .forEach(id=>els[id]=$(id));
 
 /* ---------------- Audio (synth, no assets) ---------------- */
@@ -3788,14 +3788,14 @@ function buildEntrantChips(){
   if(!els.multiHud) return;
   const chipList=fighters.map((w,i)=>({w,i})).filter(({w})=>stipulation!=='rumble'||!w.eliminated);
   els.multiHud.innerHTML=chipList.map(({w,i})=>`
-    <div class="glass rounded-lg px-2 py-1 w-[126px]">
+    <div class="rounded-lg px-2 py-1.5 w-[164px] shrink-0" style="background:rgba(0,0,0,.78);border:1px solid rgba(255,255,255,.14)">
       <div class="flex justify-between items-center gap-1">
-        <span class="text-[9px] font-black truncate" style="color:${matchType==='tag'?(i%2===0?'#7dd3fc':'#fda4af'):(i===0?'#7dd3fc':i===1?'#fda4af':'#e5e7eb')}">${i+1}. ${w.def.name}</span>
-        <span id="chipStatus${i}" class="text-[8px] font-black text-zinc-300 shrink-0"></span>
+        <span class="text-[11px] font-black truncate" style="color:${matchType==='tag'?(i%2===0?'#7dd3fc':'#fda4af'):(i===0?'#7dd3fc':i===1?'#fda4af':'#e5e7eb')}">${i+1}. ${w.def.name}</span>
+        <span id="chipStatus${i}" class="text-[9px] font-black text-zinc-300 shrink-0"></span>
       </div>
-      <div class="h-1.5 rounded bg-white/10 overflow-hidden mt-0.5"><div id="chipHp${i}" class="h-full" style="width:100%;background:#22c55e"></div></div>
-      <div class="h-1 rounded bg-white/10 overflow-hidden mt-0.5"><div id="chipMom${i}" class="h-full mom" style="width:0%"></div></div>
-    </div>`).join('') + (stipulation==='rumble' ? `<div class="glass rounded-lg px-2 py-1 w-[210px] flex items-center justify-center"><span id="rumbleSummary" class="text-[9px] font-black text-amber-200">ROYAL RUMBLE</span></div>` : '');
+      <div class="h-2.5 rounded-full mt-1 overflow-hidden" style="background:rgba(255,255,255,.12)"><div id="chipHp${i}" class="h-full rounded-full" style="width:100%;background:#22c55e"></div></div>
+      <div class="h-1.5 rounded-full mt-1 overflow-hidden" style="background:rgba(255,255,255,.10)"><div id="chipMom${i}" class="h-full mom" style="width:0%"></div></div>
+    </div>`).join('') + (stipulation==='rumble' ? `<div class="rounded-lg px-2 py-1.5 w-[164px] shrink-0 flex items-center justify-center" style="background:rgba(0,0,0,.78);border:1px solid rgba(255,255,255,.14)"><span id="rumbleSummary" class="text-[9px] font-black text-amber-200">ROYAL RUMBLE</span></div>` : '');
 }
 function introTip(){
   return {
@@ -4312,6 +4312,7 @@ function barColor(fillEl, v){
 function updateHud(force){
   const [a,b]=fighters; if(!a||!b) return;
   const multi=fighters.length>2;
+  if(els.mainBar) els.mainBar.classList.toggle('hidden',multi);
   if(els.p2Panel) els.p2Panel.classList.toggle('hidden',multi);
   if(els.multiHud) els.multiHud.classList.toggle('hidden',!multi);
   els.p1Health.style.width=a.health+'%'; barColor(els.p1Health,a.health);

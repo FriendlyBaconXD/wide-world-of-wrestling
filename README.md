@@ -47,6 +47,11 @@ Or unzip a release and open `index.html` in a modern browser with internet acces
 | Tables Match | Only way to win: grapple a rival through a corner table to shatter it. Weapons legal, pins/KOs don't count. |
 | First Blood | Weapons, slams and finishers can draw blood — first wrestler to bleed loses instantly. |
 | Extreme Rules | Pins/KOs count, extra plunder everywhere (never taken away) plus breakable tables. |
+| Elimination Chamber | 6 superstars in a steel chamber — 2 start in the ring, 4 wait in pods and are released every 20s. Pin/KO eliminates; last one standing wins. |
+| WarGames | 3v3 inside a double cage with two rings. 1v1 start, teammates released alternately every 18s (Team A from the stage, Team B from the south tunnel). Pins/KOs only count once all 6 are in — first fall wins. |
+| Singles Elimination | Pin or KO eliminates that wrestler for good (any multi-man size) — last one standing wins. Tag Team Elimination (Tag category card) works the same by team: lose a man, their partner fights on alone until the team is wiped. |
+| 👑 King of the Ring (Tournament) | 32 superstars in a single-elimination bracket — win 5 matches (Round of 32 → Final) to be crowned. The rest of the bracket is simulated; your next opponent is revealed after each win. |
+| 🌪️ Dusty Rhodes Tag Team Classic (Tournament) | 16 teams of 2 in the same bracket format — win 4 rounds (standard tag rules). Your partner is a random CPU teammate. |
 
 Tag variants: **Tornado Tag** (everyone legal, no tags) and **Tag Elimination** (pinned/KO'd wrestlers are eliminated; partners fight on alone until the team is wiped). Commentary booth (Cole & Graves) reacts to the action throughout — toggle browser-voice TTS in the Test Lab.
 

@@ -186,7 +186,7 @@
         <button type="button" id="btnHealBoth" class="testBtn">Heal both</button>
         <button type="button" id="btnResetPos" class="testBtn">Reset positions</button>
         <button type="button" id="btnSwapSides" class="testBtn">Swap sides</button>
-        <button type="button" id="btnNextEntrant" class="testBtn col-span-2 !bg-fuchsia-600/70 font-bold">Force next Rumble entrant ▶</button>
+        <button type="button" id="btnNextEntrant" class="testBtn col-span-2 !bg-fuchsia-600/70 font-bold">Force next entrant ▶</button>
       </div>
       <div class="testHead">DISPLAY &amp; RULES</div>
       <label class="flex items-center gap-2 mt-1 text-xs cursor-pointer"><input type="checkbox" id="chkForceDummy"> Force P2 = training dummy</label>
@@ -289,7 +289,7 @@
         <div class="text-xs text-zinc-300 mt-1.5 leading-snug">Six wrestlers, no tags, no mercy. First pin/KO wins it.</div>
       </button>
       <button type="button" class="typeCard glass rounded-2xl p-4 text-left" data-mt="tag" data-count="4" data-teamsize="2" data-tagmode="elimination">
-        <div class="font-black text-xl">TAG ELIMINATION 💀</div><div class="text-[10px] font-black tracking-widest text-rose-300 mt-0.5">2V2 · LOSE A MAN, FIGHT ON ALONE</div>
+        <div class="font-black text-xl">TAG TEAM ELIMINATION 💀</div><div class="text-[10px] font-black tracking-widest text-rose-300 mt-0.5">2V2 · LOSE A MAN, FIGHT ON ALONE</div>
         <div class="text-xs text-zinc-300 mt-1.5 leading-snug">Pinned or KO'd wrestlers are eliminated — the partner fights on solo. Wipe the team to win.</div>
       </button>
     </div>
@@ -307,6 +307,11 @@
         <button type="button" class="stipCard glass rounded-xl p-3 text-left" data-stip="tables"><div class="font-black">TABLES MATCH</div><div class="text-[10px] text-zinc-400 mt-0.5">Win through a table</div></button>
         <button type="button" class="stipCard glass rounded-xl p-3 text-left" data-stip="firstblood"><div class="font-black">🩸 FIRST BLOOD</div><div class="text-[10px] text-zinc-400 mt-0.5">First to bleed loses</div></button>
         <button type="button" class="stipCard glass rounded-xl p-3 text-left" data-stip="extreme"><div class="font-black">💥 EXTREME RULES</div><div class="text-[10px] text-zinc-400 mt-0.5">Plunder everywhere, pins count</div></button>
+        <button type="button" class="stipCard glass rounded-xl p-3 text-left" data-stip="chamber"><div class="font-black">🔗 ELIMINATION CHAMBER</div><div class="text-[10px] text-zinc-400 mt-0.5">6 in a cage — pods release one by one, last standing wins</div></button>
+        <button type="button" class="stipCard glass rounded-xl p-3 text-left" data-stip="wargames"><div class="font-black">⚔️ WARGAMES</div><div class="text-[10px] text-zinc-400 mt-0.5">3v3 double cage — staggered entry, first pinfall wins</div></button>
+        <button type="button" class="stipCard glass rounded-xl p-3 text-left" data-stip="elimination"><div class="font-black">☠️ SINGLES ELIMINATION</div><div class="text-[10px] text-zinc-400 mt-0.5">Pin/KO eliminates — last one standing wins</div></button>
+        <button type="button" class="stipCard glass rounded-xl p-3 text-left" data-stip="kor"><div class="font-black">👑 KING OF THE RING</div><div class="text-[10px] text-zinc-400 mt-0.5">Tournament: 32 superstars, win 5 matches</div></button>
+        <button type="button" class="stipCard glass rounded-xl p-3 text-left" data-stip="dusty"><div class="font-black">🌪️ DUSTY RHODES TAG TEAM CLASSIC</div><div class="text-[10px] text-zinc-400 mt-0.5">Tournament: 16 teams, win 4 rounds</div></button>
       </div>
       <div id="stipDesc" class="mt-2 text-sm text-amber-100/90 font-semibold">Standard rules: first pinfall or KO wins.</div>
       <button type="button" class="allCpuBtn btnGhost rounded-xl px-5 py-2.5 font-black text-sm mt-3">🤖 ALL-CPU MATCH — watch the wrestlers fight (no human controls)</button>
@@ -1769,6 +1774,90 @@ function buildCage(){
   cageGroup.visible=false;
   scene.add(cageGroup);
 }
+function chainLinkTex(rx,ry){
+  const tex=makeCanvas(256,256,(g,w,h)=>{
+    g.clearRect(0,0,w,h);
+    g.strokeStyle='rgba(203,213,225,0.95)'; g.lineWidth=3;
+    for(let i=-h;i<w+h;i+=24){ g.beginPath(); g.moveTo(i,0); g.lineTo(i+h,h); g.stroke(); }
+  });
+  tex.wrapS=tex.wrapT=THREE.RepeatWrapping; tex.repeat.set(rx,ry); return tex;
+}
+function buildChamber(){
+  chamberGroup=new THREE.Group();
+  const wallMat=new THREE.MeshStandardMaterial({map:chainLinkTex(20,4),transparent:true,side:THREE.DoubleSide,metalness:0.55,roughness:0.45,depthWrite:false,fog:false});
+  const rimMat=std(0x475569,0.4,0.7);
+  const wall=new THREE.Mesh(new THREE.CylinderGeometry(12.4,12.4,7.2,28,1,true), wallMat);
+  wall.position.y=3.6; chamberGroup.add(wall);
+  [0.2,3.6,7.0].forEach(y=>{
+    const ring=new THREE.Mesh(new THREE.TorusGeometry(12.4,0.09,8,56), rimMat);
+    ring.rotation.x=Math.PI/2; ring.position.y=y; chamberGroup.add(ring);
+  });
+  for(let i=0;i<8;i++){
+    const a=i/8*Math.PI*2;
+    const col=new THREE.Mesh(new THREE.BoxGeometry(0.24,7.2,0.24), rimMat);
+    col.position.set(Math.cos(a)*12.4,3.6,Math.sin(a)*12.4); chamberGroup.add(col);
+  }
+  const roof=new THREE.Mesh(new THREE.CircleGeometry(12.4,28), new THREE.MeshStandardMaterial({color:0x1f2937,roughness:0.9,metalness:0.3,transparent:true,opacity:0.45,side:THREE.DoubleSide,fog:false}));
+  roof.rotation.x=-Math.PI/2; roof.position.y=7.2; chamberGroup.add(roof);
+  for(let i=0;i<4;i++){
+    const beam=new THREE.Mesh(new THREE.BoxGeometry(24.6,0.22,0.3), rimMat);
+    beam.rotation.y=i*Math.PI/4; beam.position.y=7.05; chamberGroup.add(beam);
+  }
+  const hub=new THREE.Mesh(new THREE.CylinderGeometry(1.8,1.8,0.9,20), new THREE.MeshBasicMaterial({color:0x701a75}));
+  hub.position.y=6.45; chamberGroup.add(hub);
+  const hubRing=new THREE.Mesh(new THREE.TorusGeometry(1.85,0.08,8,32), std(0xf59e0b,0.4,0.6));
+  hubRing.rotation.x=Math.PI/2; hubRing.position.y=6.45; chamberGroup.add(hubRing);
+  const darkPod=std(0x111827,0.8,0.3);
+  CHAMBER_PODS.forEach(p=>{
+    const pod=new THREE.Group();
+    const back=new THREE.Mesh(new THREE.BoxGeometry(2.3,3.1,0.15), darkPod); back.position.set(0,1.55,-1.07); pod.add(back);
+    [-1,1].forEach(s=>{ const side=new THREE.Mesh(new THREE.BoxGeometry(0.15,3.1,2.3), darkPod); side.position.set(s*1.07,1.55,0); pod.add(side); });
+    const top=new THREE.Mesh(new THREE.BoxGeometry(2.3,0.16,2.3), rimMat); top.position.set(0,3.15,0); pod.add(top);
+    const flr=new THREE.Mesh(new THREE.BoxGeometry(2.3,0.14,2.3), darkPod); flr.position.set(0,0.07,0); pod.add(flr);
+    const front=new THREE.Mesh(new THREE.PlaneGeometry(2.0,2.8), wallMat); front.position.set(0,1.55,1.08); pod.add(front);
+    pod.position.set(p.x,0,p.z); pod.rotation.y=Math.atan2(-p.x,-p.z);
+    chamberGroup.add(pod);
+  });
+  chamberGroup.visible=false;
+  scene.add(chamberGroup);
+}
+function buildWargames(){
+  wargamesGroup=new THREE.Group();
+  const wallMat=new THREE.MeshStandardMaterial({map:chainLinkTex(22,4),transparent:true,side:THREE.DoubleSide,metalness:0.55,roughness:0.45,depthWrite:false,fog:false});
+  const rimMat=std(0x475569,0.4,0.7), darkMat=std(0x111827,0.85,0.3);
+  const HX0=-10.8, HX1=20.2, HZ=10.8, HCX=(HX0+HX1)/2, HLEN=HX1-HX0;
+  const mkWall=(len,x,z,ry)=>{ const m=new THREE.Mesh(new THREE.PlaneGeometry(len,7), wallMat); m.position.set(x,3.5,z); m.rotation.y=ry; wargamesGroup.add(m); };
+  mkWall(HLEN,HCX,-HZ,0); mkWall(HLEN,HCX,HZ,Math.PI);
+  mkWall(HZ*2,HX0,0,Math.PI/2); mkWall(HZ*2,HX1,0,-Math.PI/2);
+  [[HCX,-HZ,HLEN],[HCX,HZ,HLEN]].forEach(([x,z,len])=>{ [0.25,6.85].forEach(y=>{ const b=new THREE.Mesh(new THREE.BoxGeometry(len,0.18,0.18),rimMat); b.position.set(x,y,z); wargamesGroup.add(b); }); });
+  [[HX0,0],[HX1,0]].forEach(([x,z])=>{ [0.25,6.85].forEach(y=>{ const b=new THREE.Mesh(new THREE.BoxGeometry(0.18,0.18,HZ*2),rimMat); b.position.set(x,y,z); wargamesGroup.add(b); }); });
+  for(let x=HX0;x<=HX1+0.1;x+=5.16){ [-HZ,HZ].forEach(z=>{ const c=new THREE.Mesh(new THREE.BoxGeometry(0.24,7,0.24),rimMat); c.position.set(x,3.5,z); wargamesGroup.add(c); }); }
+  [-HZ,0,HZ].forEach(z=>{ [HX0,HX1].forEach(x=>{ const c=new THREE.Mesh(new THREE.BoxGeometry(0.24,7,0.24),rimMat); c.position.set(x,3.5,z); wargamesGroup.add(c); }); });
+  for(let x=HX0+2.6;x<HX1;x+=5.2){ const b=new THREE.Mesh(new THREE.BoxGeometry(0.28,0.28,HZ*2),rimMat); b.position.set(x,7.05,0); wargamesGroup.add(b); }
+  [-HZ,HZ].forEach(z=>{ const c=new THREE.Mesh(new THREE.BoxGeometry(0.3,7,0.3),rimMat); c.position.set(4.7,3.5,z); wargamesGroup.add(c); });
+  const divBeam=new THREE.Mesh(new THREE.BoxGeometry(0.3,0.3,HZ*2),rimMat); divBeam.position.set(4.7,7.0,0); wargamesGroup.add(divBeam);
+  const RX=13.2;
+  const plat=new THREE.Mesh(new THREE.BoxGeometry(12.4,1.0,12.4), darkMat); plat.position.set(RX,0.5,0); plat.castShadow=true; plat.receiveShadow=true; wargamesGroup.add(plat);
+  const mat2=new THREE.Mesh(new THREE.BoxGeometry(11.8,0.16,11.8), std(0x9aa3ad,0.9)); mat2.position.set(RX,1.08,0); mat2.receiveShadow=true; wargamesGroup.add(mat2);
+  const postMat=std(0x374151,0.5,0.6);
+  [[-5.9,-5.9],[5.9,-5.9],[5.9,5.9],[-5.9,5.9]].forEach(([px,pz])=>{
+    const post=new THREE.Mesh(new THREE.CylinderGeometry(0.09,0.09,2.7,10), postMat);
+    post.position.set(RX+px,RING_Y+1.35,pz); wargamesGroup.add(post);
+    const pad=new THREE.Mesh(new THREE.BoxGeometry(0.34,0.8,0.34), std(0xdc2626,0.7));
+    pad.position.set(RX+px,RING_Y+1.55,pz); wargamesGroup.add(pad);
+  });
+  [0xdc2626,0xf8fafc,0x2563eb].forEach((col,ri)=>{
+    const y=RING_Y+0.55+ri*0.62;
+    const rm=new THREE.MeshBasicMaterial({color:col});
+    const mkRope=(x,z,len,alongX)=>{ const r=new THREE.Mesh(new THREE.BoxGeometry(alongX?len:0.07,0.07,alongX?0.07:len), rm); r.position.set(x,y,z); wargamesGroup.add(r); };
+    mkRope(RX,-5.9,11.8,true); mkRope(RX,5.9,11.8,true); mkRope(RX-5.9,0,11.8,false); mkRope(RX+5.9,0,11.8,false);
+  });
+  const tun=new THREE.Mesh(new THREE.BoxGeometry(4.6,3.4,1.6), darkMat); tun.position.set(0,1.7,10.0); wargamesGroup.add(tun);
+  const tunGlow=new THREE.Mesh(new THREE.PlaneGeometry(3.2,2.4), new THREE.MeshBasicMaterial({color:0x7f1d1d})); tunGlow.position.set(0,1.35,9.18); tunGlow.rotation.y=Math.PI; wargamesGroup.add(tunGlow);
+  const tunTop=new THREE.Mesh(new THREE.BoxGeometry(5.0,0.3,1.9), rimMat); tunTop.position.set(0,3.55,10.0); wargamesGroup.add(tunTop);
+  wargamesGroup.visible=false;
+  scene.add(wargamesGroup);
+}
 function buildChairMesh(){
   const g=new THREE.Group();
   const metal=std(0x9ca3af,0.35,0.8), pad=std(0x1e3a5f,0.7);
@@ -2270,7 +2359,9 @@ let rumbleEntryInterval=5, rumbleMaxActive=10;
 let entrants=[0,5];
 let lmsState=null, ironmanSudden=false, rumbleState=null;
 let cageGroup=null, weapons=[];
-const STIP_LABELS={standard:'STANDARD', battle:'BATTLE ROYALE', rumble:'ROYAL RUMBLE', lms:'LAST MAN STANDING', nodq:'NO DQ · WEAPONS', cage:'STEEL CAGE', ironman:'IRON MAN', ladder:'LADDER MATCH', tlc:'TLC', tables:'TABLES MATCH', firstblood:'FIRST BLOOD', extreme:'EXTREME RULES'};
+let chamberGroup=null, wargamesGroup=null, chamberState=null, wargamesState=null, tournamentState=null;
+const CHAMBER_PODS=[{x:7.6,z:7.6},{x:-7.6,z:7.6},{x:-7.6,z:-7.6},{x:7.6,z:-7.6}];
+const STIP_LABELS={standard:'STANDARD', battle:'BATTLE ROYALE', rumble:'ROYAL RUMBLE', lms:'LAST MAN STANDING', nodq:'NO DQ · WEAPONS', cage:'STEEL CAGE', ironman:'IRON MAN', ladder:'LADDER MATCH', tlc:'TLC', tables:'TABLES MATCH', firstblood:'FIRST BLOOD', extreme:'EXTREME RULES', chamber:'ELIMINATION CHAMBER', wargames:'WARGAMES', elimination:'SINGLES ELIMINATION', kor:'KING OF THE RING', dusty:'DUSTY RHODES TAG TEAM CLASSIC'};
 const STIP_DESC={
   standard:'Standard rules: first pinfall or KO wins — at any match size.',
   battle:'Battle Royale: grapple or blast rivals over the top rope near the ropes to eliminate them. Last wrestler standing wins. Pins do not count!',
@@ -2284,6 +2375,11 @@ const STIP_DESC={
   tables:'Tables Match: the only way to win is to put your opponent through a table — grapple them into one of the corner tables to shatter it.',
   firstblood:'First Blood: weapons, slams and finishers can draw blood. The first wrestler to bleed loses the match on the spot.',
   extreme:'Extreme Rules: pins and KOs count, but the ring is full of plunder — extra chairs and sticks that never get taken away, plus breakable tables.',
+  chamber:'Elimination Chamber: 6 superstars inside a steel chamber — 2 start, the other 4 wait in pods and are released one by one. Pin or KO to eliminate — last one standing wins!',
+  wargames:'WarGames: 3v3 inside a double cage with two rings. One from each team starts, teammates are released alternately. Once everyone is in, first pinfall or KO wins!',
+  elimination:'Singles Elimination: pin or KO eliminates that wrestler for good — the match continues until only one remains. Last one standing wins!',
+  kor:'King of the Ring: 32 superstars, single-elimination bracket. Win your matches — Round of 32, Round of 16, Quarter-Final, Semi-Final, Final — to be crowned King of the Ring!',
+  dusty:'Dusty Rhodes Tag Team Classic: 16 teams of two. Win 4 rounds — Round of 16, Quarter-Finals, Semi-Finals, Final — to take the Dusty Rhodes Tag Team Classic trophy!',
 };
 function buildEntrantsRandom(){
   const pool=ROSTER.map((_,i)=>i).filter(i=>i!==selected[0]&&i!==selected[1]);
@@ -2578,6 +2674,7 @@ const COMM_LINES={
   finisherMiss:["{v} moves! {a}'s {f} hits nothing but air!","DODGED! {v} escapes the {f}!","Not this time! {v} slips out of harm's way!"],
   pinAttempt:["{a} hooks the leg — pin attempt!","{a} goes for the cover! Referee, count it!","Cover hooked — can {v} survive this?!"],
   pinBreak:["{b} storms in and breaks up the pin!","{b} pulls {a} off — the pin is broken!","Break-up! {b} saves the match for {v}!"],
+  chamberOut:["{v} is ELIMINATED — the chamber claims another!","{a} puts {v} away inside the chamber!"],
   nearFall:["Two! {v} barely hangs on — SO close!","The count is at two! Is that it?! No—","Near fall! {v} is hanging on by a thread!"],
   kickout:["KICKOUT! {v} refuses to stay down!","{v} powers out at two! What heart!","No! {v} kicks out — the fight continues!"],
   elimination:["{v} is OUT! Over the top rope!","Eliminated! {v} hits the floor — {n} remain!","{v} has been dumped out! What a throw!"],
@@ -2610,6 +2707,7 @@ const COMM_COLOR={
   finisherMiss:["How did he move that fast?!","Lucky man — this time.","You can hear the crowd gasp."],
   pinAttempt:["Hook the leg! That is how you keep shoulders down!","Referee, count it already!"],
   pinBreak:["Legal every time — that's how you break a pin.","{v} owes {b} dinner for that save."],
+  chamberOut:["One less headache inside that cage.","The chamber is unforgiving."],
   nearFall:["Ohh, I thought that was it!","Two and a half right there!"],
   kickout:["Heart of a champion — unreal!","The referee barely got the count in!"],
   elimination:["Over the ropes and out — gravity wins again.","Safest way to lose a rumble, if there is one."],
@@ -2956,6 +3054,7 @@ function resolveFinisher(w,victim){
 function startPin(attacker,victim){
   if(pinState || phase!=='playing') return false;
   if(!stipAllowsPin()) return false;
+  if(stipulation==='wargames'&&wargamesState&&wargamesState.queue.length) return false; // WarGames only counts once all 6 are in
   if(victim.state!=='down'||victim.eliminated) return false;
   attacker.targetRef=victim; victim.targetRef=attacker;
   pinState={
@@ -3064,6 +3163,11 @@ function updatePin(dt){
       els.pinCount.classList.remove('pop'); els.pinCount.style.opacity='0';
       if(stipulation==='ironman') scoreFall(a,v,'PINFALL');
       else if(matchType==='tag'&&tagMode==='elimination') handleTagElimination(v,a);
+      else if(stipulation==='chamber'||stipulation==='elimination'){
+        pinState=null;
+        els.pinCount.classList.remove('pop'); els.pinCount.style.opacity='0';
+        chamberEliminate(v,a);
+      }
       else endMatch(a,'PINFALL');
       return;
     }
@@ -3193,7 +3297,7 @@ function checkBlood(victim,attacker,chance){
 }
 function handleTagElimination(victim,source){
   if(!victim||victim.eliminated) return true;
-  const partner=activeTeammate(victim);
+  const partner=fighters.find(o=>o!==victim&&o.team===victim.team&&!o.eliminated&&o.state!=='eliminated')||null;
   const sx=clamp(victim.group.position.x,-BOUND,BOUND), sz=clamp(victim.group.position.z,-BOUND,BOUND);
   if(!partner){ endMatch(source,'TAG ELIMINATION'); return true; }
   const dx=victim.group.position.x-(source?source.group.position.x:0), dz=victim.group.position.z-(source?source.group.position.z:0);
@@ -3271,6 +3375,9 @@ function updateFighter(w,dt){
     w.floorTargetY=floorHeightAt(w.group.position.x,w.group.position.z);
     if(w.enterDelay && w.enterT<w.enterDelay){
       w.vel.set(0,0,0); w.lastSpeed*=Math.exp(-dt*8);
+    } else if(w.enterMode==='direct'){
+      const d=moveTowardStep(w,w.enterTarget.x,w.enterTarget.z,4.3,dt);
+      if(d<0.6){ startState(w,'stand',0); w.floorTargetY=floorHeightAt(w.enterTarget.x,w.enterTarget.z); w.targetRef=nearestOpponent(w); w.aiTarget=w.targetRef; }
     } else if(w.enterStage===0){
       const d=moveTowardStep(w,0,-11.9,4.3,dt);
       if(d<0.6){ w.enterStage=1; w.enterT=0; }
@@ -3855,13 +3962,65 @@ function introTip(){
     rumble:'Royal Rumble! New entrant every 5 seconds — throw rivals over the top rope!',
   }[stipulation]||'Fight!';
 }
+function simWinIdx(a,b){
+  const s=i=>{ const d=(ROSTER[i]&&ROSTER[i].def)||ROSTER[i]; const st=d.stats; return st.power+st.tech+st.tough+st.speed*0.5; };
+  const sa=s(a), sb=s(b);
+  return Math.random()<sa/(sa+sb)?a:b;
+}
+function buildTournament(kind,list){
+  if(kind==='kor'){
+    let cur=list.slice(0,32); const opponents=[]; let pIdx=0;
+    while(cur.length>1){
+      const next=[];
+      for(let i=0;i<cur.length;i+=2){
+        const A=cur[i], B=cur[i+1];
+        if(i===pIdx){ opponents.push(B); next.push(A); }
+        else next.push(simWinIdx(A,B));
+      }
+      pIdx=next.indexOf(list[0]);
+      cur=next;
+    }
+    return {kind, round:0, opponents, roundNames:['ROUND OF 32','ROUND OF 16','QUARTER-FINAL','SEMI-FINAL','FINAL'], playerIdx:list[0], eliminated:false, champion:false};
+  }
+  const playerTeam=[list[0], list[2]];
+  const rest=list.filter((_,i)=>i!==0&&i!==2);
+  const teams=[playerTeam];
+  for(let i=0;i<rest.length;i+=2) teams.push([rest[i],rest[i+1]]);
+  const simTeam=(t1,t2)=>{
+    const s=t=>t.reduce((acc,idx)=>{ const d=(ROSTER[idx]&&ROSTER[idx].def)||ROSTER[idx]; const st=d.stats; return acc+st.power+st.tech+st.tough+st.speed*0.5; },0);
+    const sa=s(t1), sb=s(t2);
+    return Math.random()<sa/(sa+sb)?t1:t2;
+  };
+  let cur=teams.slice(); const opponents=[]; let pIdx=0;
+  while(cur.length>1){
+    const next=[];
+    for(let i=0;i<cur.length;i+=2){
+      const A=cur[i], B=cur[i+1];
+      if(i===pIdx){ opponents.push(B); next.push(A); }
+      else next.push(simTeam(A,B));
+    }
+    pIdx=next.indexOf(playerTeam);
+    cur=next;
+  }
+  return {kind, round:0, opponents, roundNames:['ROUND OF 16','QUARTER-FINAL','SEMI-FINAL','FINAL'], playerTeam, eliminated:false, champion:false};
+}
 function setupMatch(){
   if(stipulation==='rumble'&&matchCount<30){ matchCount=30; buildEntrantsRandom(); }
   else if(stipulation==='battle'&&matchCount<3){ matchCount=4; buildEntrantsRandom(); }
-  if(matchType==='tag'&&!['standard','nodq','ladder','tlc','tables','firstblood','extreme'].includes(stipulation)) stipulation='standard';
+  if(stipulation==='elimination'){ matchType='ffa'; tagMode='standard'; teamSize=1; if(matchCount<3){ matchCount=4; buildEntrantsRandom(); } }
+  if(stipulation==='chamber'){ matchType='ffa'; tagMode='standard'; teamSize=1; if(matchCount!==6){ matchCount=6; buildEntrantsRandom(); } }
+  if(stipulation==='kor'){ matchType='ffa'; tagMode='standard'; teamSize=1; if(matchCount!==32){ matchCount=32; buildEntrantsRandom(); } }
+  if(stipulation==='dusty'){ matchType='tag'; tagMode='standard'; teamSize=2; if(matchCount!==32){ matchCount=32; buildEntrantsRandom(); } }
+  if(stipulation==='wargames'){ matchType='tag'; tagMode='standard'; teamSize=3; if(matchCount!==6){ matchCount=6; buildEntrantsRandom(); } }
+  if(matchType==='tag'&&!['standard','nodq','ladder','tlc','tables','firstblood','extreme','wargames','dusty'].includes(stipulation)) stipulation='standard';
   validateEntrants();
   fighters.forEach(disposeFighter);
-  const initialEntrants = stipulation==='rumble' ? entrants.slice(0,2) : entrants;
+  let tourneyPair=null;
+  if(stipulation==='kor'||stipulation==='dusty'){
+    if(!tournamentState) tournamentState=buildTournament(stipulation, entrants);
+    tourneyPair=tournamentState.opponents[tournamentState.round];
+  }
+  const initialEntrants = tourneyPair ? (stipulation==='kor' ? [tournamentState.playerIdx, tourneyPair] : [tournamentState.playerTeam[0], tourneyPair[0], tournamentState.playerTeam[1], tourneyPair[1]]) : (stipulation==='rumble'||stipulation==='chamber'||stipulation==='wargames') ? entrants.slice(0,2) : entrants;
   fighters=initialEntrants.map((ri,i)=>makeFighter(ROSTER[ri],i));
   fighters.forEach((w,i)=>{
     w.controlType = (allCpu&&gameMode==='cpu') ? 'cpu' : (i===0 ? 'human' : (i===1 ? (gameMode==='2p'?'human':gameMode==='cpu'?'cpu':'dummy') : 'cpu'));
@@ -3872,6 +4031,12 @@ function setupMatch(){
   if(stipulation==='rumble'){
     rumbleState={queue:entrants.slice(2), nextEntry:2, entryT:0, total:matchCount, eliminatedCount:0};
   } else rumbleState=null;
+  if(stipulation==='chamber'){
+    chamberState={queue:entrants.slice(2), nextEntry:2, nextPod:0, entryT:0, total:6, eliminatedCount:0};
+  } else chamberState=null;
+  if(stipulation==='wargames'){
+    wargamesState={queue:entrants.slice(2), nextEntry:2, entryT:0, total:6};
+  } else wargamesState=null;
   // Stage entrances: line up on the stage, then walk the ramp into their corners
   // (Tag matches: captains walk in, partners wait on their team's apron corner)
   const cornerTargets = (matchType==='tag'&&tagMode!=='tornado')
@@ -3889,6 +4054,21 @@ function setupMatch(){
       startState(w,'ringside',999);
       return;
     }
+    if(stipulation==='chamber'){
+      w.group.position.set(i===0?-3.2:3.2,RING_Y,i===0?-3:3);
+      w.floorY=RING_Y; w.floorTargetY=RING_Y; w.vel.set(0,0,0); w.airY=0;
+      w.yaw=Math.atan2(-w.group.position.x,-w.group.position.z);
+      startState(w,'stand',0);
+      return;
+    }
+    if(stipulation==='wargames'&&i===1){
+      w.group.position.set(0.8,0,8.6);
+      w.floorY=0; w.floorTargetY=0; w.vel.set(0,0,0); w.airY=0;
+      w.enterMode='direct'; w.enterTarget={x:2.8,z:2.6}; w.enterStage=3; w.enterT=0; w.enterDelay=2.2;
+      w.yaw=Math.PI;
+      startState(w,'entering',999);
+      return;
+    }
     const sx=clamp((i-(fighters.length-1)/2)*1.15,-4.2,4.2);
     w.group.position.set(sx,1.25,-13.6);
     w.floorY=1.25; w.floorTargetY=1.25; w.vel.set(0,0,0); w.airY=0;
@@ -3898,6 +4078,8 @@ function setupMatch(){
   });
   if(refObj){ refObj.group.position.set(-4.7,RING_Y,-4.7); refObj.target.set(-4.7,RING_Y,-4.7); refObj.group.rotation.y=Math.atan2(4.7,4.7); }
   if(cageGroup) cageGroup.visible=(stipulation==='cage');
+  if(chamberGroup) chamberGroup.visible=(stipulation==='chamber');
+  if(wargamesGroup) wargamesGroup.visible=(stipulation==='wargames');
   setupWeapons();
   setupLadderProps();
   buildEntrantChips();
@@ -3910,12 +4092,16 @@ function setupMatch(){
 
   showScreen(null); els.hud.classList.remove('hidden');
   els.pauseScreen.classList.add('hidden');
-  const modeText = matchType==='tag'
+  const modeText = stipulation==='kor' ? `KING OF THE RING · ${tournamentState.roundNames[tournamentState.round]}`
+    : stipulation==='dusty' ? `DUSTY RHODES CLASSIC · ${tournamentState.roundNames[tournamentState.round]}`
+    : matchType==='tag'
     ? `TAG TEAM ${teamSize}V${teamSize}`
     : fighters.length===2
       ? (gameMode==='cpu'?'EXHIBITION 1V1':gameMode==='2p'?'LOCAL 1V1':'TRAINING / TEST')
       : `${fighters.length}-MAN · ${STIP_LABELS[stipulation]}`;
   if(stipulation==='rumble') els.modeLabel.textContent=`ROYAL RUMBLE · ${matchCount} ENTRANTS`;
+  else if(stipulation==='chamber') els.modeLabel.textContent='ELIMINATION CHAMBER · 6 SUPERSTARS';
+  else if(stipulation==='wargames') els.modeLabel.textContent='WARGAMES · 3V3';
   else els.modeLabel.textContent=modeText;
   $('diffLabel').textContent = gameMode==='cpu'?DIFF[difficulty].label:'—';
   els.splashTitle.innerHTML = stipulation==='rumble'
@@ -3923,7 +4109,7 @@ function setupMatch(){
     : fighters.length<=3
       ? fighters.map(f=>f.def.name).join(' <span class="text-amber-400">vs</span> ')
       : `${fighters[0].def.name} <span class="text-amber-400">vs</span> ${fighters[1].def.name} <span class="text-amber-300">+${fighters.length-2} MORE</span>`;
-  els.splashSub.textContent=`${stipulation==='rumble'?('ROYAL RUMBLE · '+matchCount+' ENTRANTS'):modeText} · ${STIP_LABELS[stipulation]} · ${arenaDef().name}`;
+  els.splashSub.textContent=`${stipulation==='rumble'?('ROYAL RUMBLE · '+matchCount+' ENTRANTS'):stipulation==='chamber'?'ELIMINATION CHAMBER · 6 SUPERSTARS':stipulation==='wargames'?'WARGAMES · 3V3':modeText} · ${STIP_LABELS[stipulation]} · ${arenaDef().name}`;
   els.splash.classList.remove('hidden');
   $('chkForceDummy').checked = (gameMode==='train');
   forceDummy = (gameMode==='train');
@@ -3958,7 +4144,7 @@ function endMatch(win,method){
     burst(p.x,p.y+1,p.z,win.def.colors.primary,30,3.6,1.2,2.2);
     burst(p.x,p.y+1,p.z,0xf0abfc,24,4,1.0,2.4);
     shockwave(win.group.position.x,win.group.position.z,0xfbbf24,win.floorY+0.05);
-    const big={'PINFALL':'PIN FALL!','KO':'KNOCKOUT!','LAST MAN STANDING':'LAST MAN STANDING!','CAGE ESCAPE':'CAGE ESCAPE!','BATTLE ROYALE':'BATTLE ROYALE WINNER!','ROYAL RUMBLE':'ROYAL RUMBLE WINNER!','IRON MAN FALL':'IRON MAN FALL!','IRON MAN DECISION':'IRON MAN DECISION!','TIME':'TIME DECISION!','DRAW':'DRAW!'};
+    const big={'PINFALL':'PIN FALL!','KO':'KNOCKOUT!','LAST MAN STANDING':'LAST MAN STANDING!','CAGE ESCAPE':'CAGE ESCAPE!','BATTLE ROYALE':'BATTLE ROYALE WINNER!','ROYAL RUMBLE':'ROYAL RUMBLE WINNER!','ELIMINATION WINNER':'ELIMINATION WINNER!','IRON MAN FALL':'IRON MAN FALL!','IRON MAN DECISION':'IRON MAN DECISION!','TIME':'TIME DECISION!','DRAW':'DRAW!'};
     announce(big[method]||(method+'!'), win.slot===0?'#fbbf24':'#fda4af');
     const _others=fighters.filter(f=>f!==win);
     const _endKind = method==='PINFALL'?'pinWin':method==='KO'?'koWin':method==='CAGE ESCAPE'?'cageEscape':method==='ROYAL RUMBLE'?'rumbleWin':method==='LAST MAN STANDING'?'lmsWin':method.indexOf('IRON')===0?'ironWin':method.indexOf('LADDER')===0?'ladderWin':method==='TAG ELIMINATION'?'tagElim':method==='FIRST BLOOD'?'firstBlood':method==='TABLES'?'tableWin':'timeEnd';
@@ -4004,6 +4190,25 @@ function showEndScreen(){
       standings.map(line).join('')+
       `<div class="text-center text-zinc-400 text-xs mt-2">Final health — ${fighters.map(f=>`${f.def.name}: ${Math.round(f.health)}`).join(' · ')}</div>`;
   }
+  const rematchBtn=$('btnRematch');
+  if(tournamentState&&(stipulation==='kor'||stipulation==='dusty')){
+    const st=tournamentState;
+    const won = winner ? (st.kind==='kor' ? (winner.def===ROSTER[st.playerIdx]) : (winner.team===0)) : false;
+    if(!won) st.eliminated=true;
+    else if(st.round>=st.opponents.length-1) st.champion=true;
+    const oppName=r=> st.kind==='kor' ? ROSTER[st.opponents[r]].name : st.opponents[r].map(i=>ROSTER[i].name.split(' ')[0]).join(' & ');
+    const lines=st.roundNames.map((rn,r)=>{
+      const doneR = r<st.round || (r===st.round&&(won||st.eliminated));
+      const mark = r===st.round&&st.eliminated ? '✖ LOST' : doneR ? '✓ WON' : (r===st.round?'NEXT':'—');
+      return `<div class="flex justify-between gap-2 text-xs"><span class="font-black text-zinc-200">${rn}</span><span class="text-zinc-300">vs ${oppName(r)}</span><span class="font-black ${mark.includes('WON')?'text-emerald-300':mark.includes('LOST')?'text-rose-300':'text-amber-300'}">${mark}</span></div>`;
+    }).join('');
+    const head = st.champion ? `🏆 TOURNAMENT CHAMPION — ${st.kind==='kor'?'KING OF THE RING':'DUSTY RHODES TAG TEAM CLASSIC'} WINNER!` : st.eliminated ? `Eliminated in the ${st.roundNames[st.round]} — tournament over.` : `Next up: ${st.roundNames[st.round+1]} vs ${oppName(st.round+1)}`;
+    els.endStats.innerHTML = `<div class="glass rounded-xl p-3 mb-3 text-left"><div class="text-center text-amber-300 font-black tracking-widest text-xs mb-2">${st.kind==='kor'?'👑 KING OF THE RING':'🌪️ DUSTY RHODES TAG TEAM CLASSIC'} BRACKET</div>${lines}<div class="text-center font-black text-sm mt-2 text-amber-200">${head}</div></div>` + els.endStats.innerHTML;
+    if(rematchBtn){
+      if(st.eliminated) rematchBtn.style.display='none';
+      else { rematchBtn.style.display=''; rematchBtn.textContent = st.champion ? 'NEW TOURNAMENT ↻' : 'NEXT MATCH ▶'; }
+    }
+  } else if(rematchBtn){ rematchBtn.style.display=''; rematchBtn.textContent='REMATCH ↻'; }
   els.endScreen.classList.remove('hidden');
 }
 
@@ -4078,6 +4283,80 @@ function updateRumbleEntries(dt){
     else rumbleState.entryT=(rumbleEntryInterval||5)*0.84; // ring full: retry shortly
   }
 }
+function chamberEliminate(v,by){
+  if(!v||v.eliminated) return;
+  dropWeapon(v);
+  v.eliminated=true; v.eliminatedAt=matchElapsed;
+  if(chamberState) chamberState.eliminatedCount++;
+  const p=v.group.position, l=Math.hypot(p.x,p.z)||1;
+  v.group.position.x=clamp(p.x/l*8.6,-9.4,9.4); v.group.position.z=clamp(p.z/l*8.6,-9.4,9.4);
+  v.floorY=0; v.floorTargetY=0; v.vel.set(0,0,0); v.airY=0;
+  startState(v,'eliminated',999);
+  const remaining = stipulation==='chamber' ? (chamberState.total-chamberState.eliminatedCount) : fighters.filter(f=>!f.eliminated).length;
+  setTicker(stipulation==='chamber' ? `${v.def.name} is ELIMINATED from the Elimination Chamber!` : `${v.def.name} is ELIMINATED! ${remaining} remain.`);
+  announceThrottled('chamout','ELIMINATED!','#fda4af',1.2);
+  if(stipulation==='chamber') sayComm('chamberOut',{a:by?by.def.name:'',v:v.def.name},2);
+  buildEntrantChips();
+  if(remaining<=1){
+    const win=fighters.find(f=>!f.eliminated);
+    endMatch(win||null, stipulation==='chamber'?'ELIMINATION CHAMBER':'ELIMINATION WINNER');
+  }
+}
+function releaseChamberEntrant(){
+  if(!chamberState||!chamberState.queue.length) return false;
+  const podIdx=chamberState.nextPod++%4;
+  const entryNum=chamberState.nextEntry++;
+  const ri=chamberState.queue.shift();
+  const w=makeFighter(ROSTER[ri], entryNum);
+  w.controlType='cpu'; w.intent=emptyIntent(); w.entryNum=entryNum+1; w.team=entryNum;
+  const pod=CHAMBER_PODS[podIdx];
+  w.group.position.set(pod.x,0,pod.z); w.floorY=0; w.floorTargetY=0;
+  w.enterMode='direct'; w.enterTarget={x:rand(-3,3), z:rand(-3,3)}; w.enterT=0;
+  w.yaw=Math.atan2(-pod.x,-pod.z);
+  startState(w,'entering',999);
+  fighters.push(w);
+  buildEntrantChips();
+  announce(`POD ${podIdx+1} OPEN — ${w.def.name} IS IN!`,'#fbbf24','28px');
+  setTicker(`Pod ${podIdx+1} opens: ${w.def.name} storms the chamber! ${chamberState.queue.length} pods left.`);
+  sayComm('entrantIn',{a:w.def.name,n:entryNum+1},1);
+  playThud('cheer');
+  return true;
+}
+function updateChamberEntries(dt){
+  if(!chamberState||!chamberState.queue.length||phase!=='playing') return;
+  chamberState.entryT+=dt;
+  if(chamberState.entryT>=20){ if(releaseChamberEntrant()) chamberState.entryT=0; }
+}
+function releaseWargamesEntrant(){
+  if(!wargamesState||!wargamesState.queue.length) return false;
+  const entryNum=wargamesState.nextEntry++;
+  const ri=wargamesState.queue.shift();
+  const w=makeFighter(ROSTER[ri], entryNum);
+  w.controlType='cpu'; w.intent=emptyIntent(); w.entryNum=entryNum+1; w.team=entryNum%2;
+  if(w.team===0){
+    w.group.position.set(clamp((entryNum-2)*1.4,-4.2,4.2),1.25,-13.6);
+    w.floorY=1.25; w.floorTargetY=1.25; w.enterStage=0; w.enterT=0;
+    w.enterTarget={x:rand(-3.2,0), z:rand(-3,3.2)};
+  } else {
+    w.group.position.set(rand(-1,1),0,8.6);
+    w.floorY=0; w.floorTargetY=0; w.enterMode='direct'; w.enterT=0;
+    w.enterTarget={x:rand(0,3.2), z:rand(-3,3.2)};
+  }
+  w.yaw=Math.atan2(-w.group.position.x,-w.group.position.z);
+  startState(w,'entering',999);
+  fighters.push(w);
+  buildEntrantChips();
+  announce(`${w.def.name} IS IN!`,'#fbbf24','28px');
+  setTicker(`${w.def.name} joins WarGames! ${wargamesState.queue.length} waiting to enter.`);
+  sayComm('entrantIn',{a:w.def.name,n:entryNum+1},1);
+  playThud('cheer');
+  return true;
+}
+function updateWargamesEntries(dt){
+  if(!wargamesState||!wargamesState.queue.length||phase!=='playing') return;
+  wargamesState.entryT+=dt;
+  if(wargamesState.entryT>=18){ if(releaseWargamesEntrant()) wargamesState.entryT=0; }
+}
 function checkMatchEnd(dt){
   if(phase!=='playing') return;
   if(stipulation==='rumble'){
@@ -4121,6 +4400,15 @@ function checkMatchEnd(dt){
     }
     return;
   }
+  if(stipulation==='chamber'||stipulation==='elimination'){
+    fighters.forEach(w=>{
+      if(w.health<=0&&!w.eliminated&&!w.disposed){
+        const src=w.lastHitBy&&w.lastHitBy!==w?w.lastHitBy:null;
+        chamberEliminate(w,src);
+      }
+    });
+    return;
+  }
   if(isLadderMode()||stipulation==='tables'||stipulation==='firstblood'){
     fighters.forEach(w=>{
       if(w.health<=0){
@@ -4136,6 +4424,15 @@ function checkMatchEnd(dt){
       const srcT=(deadT.lastHitBy&&deadT.lastHitBy!==deadT)?deadT.lastHitBy:maxHealthAlive(deadT);
       handleTagElimination(deadT,srcT);
     }
+    return;
+  }
+  if(stipulation==='wargames'&&wargamesState&&wargamesState.queue.length){
+    fighters.forEach(w=>{
+      if(w.health<=0){
+        w.health=1;
+        if(!['down','gettingUp','eliminated'].includes(w.state)) knockDown(w,3.5);
+      }
+    });
     return;
   }
   const dead=fighters.find(f=>f.health<=0);
@@ -4254,6 +4551,7 @@ function updateMatch(dt){
       });
       updateRumbleEntries(dt);
     }
+    if(phase==='playing'){ updateChamberEntries(dt); updateWargamesEntries(dt); }
   }
 
   if(phase==='ended'){
@@ -4493,7 +4791,7 @@ function updateCategoryUI(){
   if(cs) cs.classList.toggle('selGlow',!isTag);
   if(ct) ct.classList.toggle('selGlow',isTag);
   document.querySelectorAll('.stipCard').forEach(c=>{
-    const dis = isTag && !['standard','nodq','ladder','tlc','tables','firstblood','extreme'].includes(c.dataset.stip);
+    const dis = (c.dataset.stip==='wargames'||c.dataset.stip==='dusty') ? !isTag : (isTag && !['standard','nodq','ladder','tlc','tables','firstblood','extreme','wargames','dusty'].includes(c.dataset.stip));
     c.classList.toggle('opacity-40',dis);
   });
 }
@@ -4522,7 +4820,7 @@ function buildArenaCards(){
   loadArenaThumbs(); applyArenaThumbs();
 }
 /* Arena preview screenshots: captured live from the 3D scene, cached in localStorage */
-const ARENA_THUMB_KEY='wwwArenaThumbsV4';
+const ARENA_THUMB_KEY='wwwArenaThumbsV6';
 let arenaThumbs={}, arenaThumbsCapturing=false;
 function loadArenaThumbs(){ try{ const raw=localStorage.getItem(ARENA_THUMB_KEY); if(raw) arenaThumbs=JSON.parse(raw)||{}; }catch(e){ arenaThumbs={}; } }
 function saveArenaThumbs(){ try{ localStorage.setItem(ARENA_THUMB_KEY, JSON.stringify(arenaThumbs)); }catch(e){} }
@@ -4724,6 +5022,8 @@ function setDemoFighters(){
     });
   }
   if(cageGroup) cageGroup.visible=(stipulation==='cage');
+  if(chamberGroup) chamberGroup.visible=(stipulation==='chamber');
+  if(wargamesGroup) wargamesGroup.visible=(stipulation==='wargames');
   setupWeapons();
   if(refObj){ refObj.group.position.set(-4.7,RING_Y,-4.7); refObj.target.set(-4.7,RING_Y,-4.7); }
 }
@@ -4776,7 +5076,7 @@ function runSelfTests(){
   const out=[];
   const t=(name,fn)=>{ let ok=false; try{ ok=!!fn(); }catch(e){ ok=false; } out.push({name,ok}); };
   t('Roster expanded to 110 generic wrestlers', ()=>ROSTER.length===110);
-  t('Twelve stipulations registered (incl. weapon matches)', ()=>['standard','battle','rumble','lms','nodq','cage','ironman','ladder','tlc','tables','firstblood','extreme'].every(s=>!!STIP_LABELS[s]&&!!STIP_DESC[s]));
+  t('Seventeen stipulations registered (incl. weapon matches)', ()=>['standard','battle','rumble','lms','nodq','cage','ironman','ladder','tlc','tables','firstblood','extreme','chamber','wargames','elimination','kor','dusty'].every(s=>!!STIP_LABELS[s]&&!!STIP_DESC[s]));
   t('60 arenas + stage builders registered', ()=>ARENAS.length===60&&typeof buildStage==='function'&&typeof buildPirateStage==='function'&&typeof setArena==='function'&&ARENAS.filter(a=>a.name.startsWith('WRESTLEMANIA')).length===42);
   t('All-CPU demo option available', ()=>typeof allCpu==='boolean'&&typeof padState==='function');
   t('Entrance path heights sane (ring/stage/ramp/floor)', ()=>floorHeightAt(0,0)===RING_Y&&floorHeightAt(0,-13.9)===1.25&&floorHeightAt(0,-9.6)>0.5&&floorHeightAt(0,-20)===0);
@@ -4851,7 +5151,8 @@ function wireUI(){
     tagMode=card.dataset.tagmode||'standard';
     teamSize=parseInt(card.dataset.teamsize||'1',10);
     matchCount=parseInt(card.dataset.count,10);
-    if(matchType==='tag'&&!['standard','nodq','ladder','tlc','tables','firstblood','extreme'].includes(stipulation)) stipulation='standard';
+    if(stipulation==='wargames'&&matchType!=='tag') stipulation='standard';
+    if(matchType==='tag'&&!['standard','nodq','ladder','tlc','tables','firstblood','extreme','wargames','dusty'].includes(stipulation)) stipulation='standard';
     buildEntrantsRandom(); syncFlowUI(); setDemoFighters();
     playThud('punch');
   }));
@@ -4873,7 +5174,12 @@ function wireUI(){
   document.querySelectorAll('.stipCard').forEach(c=>c.addEventListener('click',()=>{
     initAudio();
     stipulation=c.dataset.stip;
-    if(matchType==='tag'&&!['standard','nodq','ladder','tlc','tables','firstblood','extreme'].includes(stipulation)) stipulation='standard';
+    if(stipulation==='chamber'){ matchType='ffa'; matchCategory='singles'; teamSize=1; tagMode='standard'; if(matchCount!==6){ matchCount=6; buildEntrantsRandom(); } }
+    if(stipulation==='elimination'){ matchType='ffa'; matchCategory='singles'; teamSize=1; tagMode='standard'; if(matchCount<3){ matchCount=4; buildEntrantsRandom(); } }
+    if(stipulation==='kor'){ matchType='ffa'; matchCategory='singles'; teamSize=1; tagMode='standard'; tournamentState=null; if(matchCount!==32){ matchCount=32; buildEntrantsRandom(); } }
+    if(stipulation==='dusty'){ matchType='tag'; matchCategory='tag'; teamSize=2; tagMode='standard'; tournamentState=null; if(matchCount!==32){ matchCount=32; buildEntrantsRandom(); } }
+    if(stipulation==='wargames'){ matchType='tag'; matchCategory='tag'; teamSize=3; tagMode='standard'; if(matchCount!==6){ matchCount=6; buildEntrantsRandom(); } }
+    if(matchType==='tag'&&!['standard','nodq','ladder','tlc','tables','firstblood','extreme','wargames','dusty'].includes(stipulation)) stipulation='standard';
     syncFlowUI(); setDemoFighters();
     playThud('punch');
   }));
@@ -4926,7 +5232,7 @@ function wireUI(){
   });
   if(els.stipSelect) els.stipSelect.addEventListener('change',e=>{
     stipulation=e.target.value;
-    if(matchType==='tag'&&!['standard','nodq','ladder','tlc','tables','firstblood','extreme'].includes(stipulation)) stipulation='standard';
+    if(matchType==='tag'&&!['standard','nodq','ladder','tlc','tables','firstblood','extreme','wargames','dusty'].includes(stipulation)) stipulation='standard';
     if(stipulation==='rumble'&&matchCount<30){ matchCount=30; buildEntrantsRandom(); }
     else if(stipulation==='battle'&&matchCount<3){ matchCount=4; buildEntrantsRandom(); }
     updateSelectUI(); setDemoFighters();
@@ -4958,7 +5264,14 @@ function wireUI(){
   $('btnResume').addEventListener('click',()=>setPaused(false));
   $('btnPauseRestart').addEventListener('click',()=>{ els.pauseScreen.classList.add('hidden'); paused=false; setupMatch(); });
   $('btnPauseQuit').addEventListener('click',quitToMenu);
-  $('btnRematch').addEventListener('click',()=>{ els.endScreen.classList.add('hidden'); setupMatch(); });
+  $('btnRematch').addEventListener('click',()=>{
+    els.endScreen.classList.add('hidden');
+    if(tournamentState&&(stipulation==='kor'||stipulation==='dusty')){
+      if(tournamentState.champion){ tournamentState=null; buildEntrantsRandom(); }
+      else if(!tournamentState.eliminated){ tournamentState.round++; }
+    }
+    setupMatch();
+  });
   $('btnChange').addEventListener('click',()=>{ els.endScreen.classList.add('hidden'); els.hud.classList.add('hidden'); showScreen('selectScreen'); updateSelectUI(); setDemoFighters(); });
   $('btnEndMenu').addEventListener('click',quitToMenu);
   // HUD utilities
@@ -4996,7 +5309,9 @@ function wireUI(){
   window.addEventListener('gamepaddisconnected',e=>{ setTicker(`🎮 Controller disconnected (P${e.gamepad.index+1}).`); });
   const btnNext=$('btnNextEntrant');
   if(btnNext) btnNext.addEventListener('click',()=>{
-    if(stipulation!=='rumble'){ setTicker('Test Lab: next-entrant button works in Royal Rumble mode only.'); return; }
+    if(stipulation==='chamber'){ if(releaseChamberEntrant()) setTicker('Test Lab: chamber pod opened.'); else setTicker('Test Lab: no pods left waiting.'); return; }
+    if(stipulation==='wargames'){ if(releaseWargamesEntrant()) setTicker('Test Lab: forced the next entrant in.'); else setTicker('Test Lab: no entrants left waiting.'); return; }
+    if(stipulation!=='rumble'){ setTicker('Test Lab: next-entrant button works in Royal Rumble, Chamber and WarGames modes only.'); return; }
     if(spawnNextEntrant(true)) setTicker('Test Lab: forced the next entrant in.');
     else setTicker('Test Lab: no entrants left waiting.');
   });
@@ -5034,6 +5349,8 @@ function init(){
 
   setArena('marvel');
   buildCage();
+  buildChamber();
+  buildWargames();
   buildWeapons();
   buildLadderProps();
   buildParticles();
